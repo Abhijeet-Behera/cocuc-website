@@ -120,7 +120,7 @@ export default function WingClient({ slug }) {
 
   const handleShare = () => {
     if (typeof window !== 'undefined' && selectedEvent) {
-      const shareUrl = `${window.location.origin}/events/${selectedEvent.id}`;
+      const shareUrl = `${window.location.origin}/events/detail?id=${selectedEvent.id}`;
       navigator.clipboard.writeText(shareUrl);
       setCopiedShare(true);
       setTimeout(() => setCopiedShare(false), 2500);
@@ -279,18 +279,7 @@ export default function WingClient({ slug }) {
                         <span>{copiedShare ? 'Link Copied!' : 'Share Event'}</span>
                       </button>
 
-                      {/* Direct Google Drive Folder Button */}
-                      {selectedEvent.folderUrl && (
-                        <a
-                          href={selectedEvent.folderUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={styles.driveLinkBtn}
-                        >
-                          <ExternalLink size={13} />
-                          <span>Open Drive Folder</span>
-                        </a>
-                      )}
+                      {/* Direct Google Drive Folder Button removed */}
                     </div>
 
                     {/* Main Title */}
@@ -316,17 +305,7 @@ export default function WingClient({ slug }) {
                           </p>
                         </div>
 
-                        {selectedEvent.folderUrl && (
-                          <a
-                            href={selectedEvent.folderUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={styles.driveLinkBtn}
-                          >
-                            <ExternalLink size={13} />
-                            <span>View All on Drive</span>
-                          </a>
-                        )}
+                        {/* View All on Drive removed */}
                       </div>
 
                       {/* 20 Image Grid */}

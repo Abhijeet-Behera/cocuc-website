@@ -12,44 +12,44 @@ const SUB_SECTIONS = [
   {
     key: 'sunday_worship',
     label: 'Sunday Worship',
-    //icon: '☀',
+    //icon: 'â˜€',
     queryKeys: ['sunday_worship', 'Sunday Worships', 'Sunday Worship Schedule'],
   },
   {
     key: 'morning_prayer',
     label: 'Morning Prayer',
-    //icon: '🌅',
+    //icon: 'ðŸŒ…',
     queryKeys: ['morning_prayer', 'Morning prayer', 'Morning Prayer'],
   },
   {
     key: 'monday_prayer',
     label: 'Monday Prayer',
-    //icon: '🙏',
+    //icon: 'ðŸ™',
     queryKeys: ['monday_prayer', 'Monday Prayer'],
   },
 
   {
     key: 'ce_union',
     label: 'CE Union',
-    //icon: '✝️',
+    //icon: 'âœï¸',
     queryKeys: ['ce_union', 'CE Union', 'C.E Union', 'Christian Endeavour Union'],
   },
   {
     key: 'bible_study',
     label: 'Wednesday Bible Study',
-    //icon: '📖',
+    //icon: 'ðŸ“–',
     queryKeys: ['bible_study', 'Wednesday Prayer', 'Wednesday Bible Study', 'WEDNESDAY BIBLE STUDY'],
   },
   {
     key: 'evening_zoom_prayer',
     label: 'Evening Zoom Prayer',
-    //icon: '💻',
+    //icon: 'ðŸ’»',
     queryKeys: ['evening_zoom_prayer', 'Zoom Prayer', 'Evening Zoom Prayer'],
   },
   {
     key: 'quarterly_prayer',
     label: 'Quarterly Prayer',
-    //icon: '🗓️',
+    //icon: 'ðŸ—“ï¸',
     queryKeys: ['quarterly_prayer', 'Quarterly Prayer', 'Quarterly Prayer Week'],
   },
 ]
@@ -252,11 +252,6 @@ export default function SpeakingArrangementsPage() {
       const normalizeApiResponse = (data) => {
         if (Array.isArray(data)) return { meta: {}, items: data }
         return data || { meta: {}, items: [] }
-      }
-
-      const getUpcomingItems = (items) => {
-        if (!Array.isArray(items)) return []
-        return items
       }
 
       const section = SUB_SECTIONS.find((item) => item.key === activeSection)
@@ -469,7 +464,7 @@ export default function SpeakingArrangementsPage() {
             {loading ? (
               <div className={styles.loadingState}>
                 <div className={styles.spinner} />
-                <p>Loading schedule…</p>
+                <p>Loading scheduleâ€¦</p>
               </div>
             ) : error ? (
               <div className={styles.errorState}>
@@ -518,24 +513,24 @@ function PdfThumbnailViewer({ pdfUrl, title }) {
         const loadingTask = window.pdfjsLib.getDocument(pdfUrl);
         const pdf = await loadingTask.promise;
         const page = await pdf.getPage(1);
-        
+
         if (!isMounted) return;
 
         const viewport = page.getViewport({ scale: 1.5 });
         const canvas = canvasRef.current;
         if (!canvas) return;
-        
+
         const context = canvas.getContext('2d');
         canvas.height = viewport.height;
         canvas.width = viewport.width;
-        
+
         const renderContext = {
           canvasContext: context,
           viewport: viewport
         };
         renderTask = page.render(renderContext);
         await renderTask.promise;
-        
+
         if (isMounted) setLoading(false);
       } catch (err) {
         console.warn('Error rendering PDF preview:', err);
@@ -563,9 +558,9 @@ function PdfThumbnailViewer({ pdfUrl, title }) {
         subtitle="Click the document preview below to view or download the full PDF schedule"
       />
       <div style={{ marginTop: '24px' }}>
-        <a 
-          href={pdfUrl} 
-          target="_blank" 
+        <a
+          href={pdfUrl}
+          target="_blank"
           rel="noreferrer"
           style={{
             display: 'block',
@@ -599,29 +594,29 @@ function PdfThumbnailViewer({ pdfUrl, title }) {
             )}
             {error && (
               <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#990000', flexDirection: 'column', padding: '20px', textAlign: 'center' }}>
-                <span style={{ fontSize: '32px', marginBottom: '8px' }}>📄</span>
+                <span style={{ fontSize: '32px', marginBottom: '8px' }}>ðŸ“„</span>
                 <span style={{ fontWeight: 'bold' }}>Preview unavailable</span>
                 <span style={{ fontSize: '14px', marginTop: '4px' }}>Click here to open the PDF directly</span>
               </div>
             )}
-            <canvas 
-              ref={canvasRef} 
-              style={{ 
-                width: '100%', 
-                height: '100%', 
+            <canvas
+              ref={canvasRef}
+              style={{
+                width: '100%',
+                height: '100%',
                 objectFit: 'contain',
                 opacity: loading ? 0 : 1,
                 transition: 'opacity 0.3s ease',
                 display: 'block'
-              }} 
+              }}
             />
-            
+
             {/* PDF Badge */}
             <div style={{ position: 'absolute', top: '20px', left: '0', background: 'rgba(0,0,0,0.85)', color: '#fff', padding: '6px 14px', fontWeight: 'bold', fontSize: '14px', borderTopRightRadius: '4px', borderBottomRightRadius: '4px', display: 'flex', alignItems: 'center', gap: '6px', backdropFilter: 'blur(4px)' }}>
               <FileText size={16} /> PDF
             </div>
           </div>
-          
+
           <div style={{ padding: '20px 24px', background: '#fff', borderTop: '1px solid #eee' }}>
             <h3 style={{ margin: '0 0 12px', color: '#111', fontSize: '18px', fontWeight: '700', lineHeight: 1.3 }}>
               {title || "Speaking Schedule"}
@@ -629,10 +624,10 @@ function PdfThumbnailViewer({ pdfUrl, title }) {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
               <p style={{ margin: 0, color: '#990000', fontSize: '14px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span>Click to view full document</span>
-                <span style={{ fontSize: '16px' }}>→</span>
+                <span style={{ fontSize: '16px' }}>â†’</span>
               </p>
-              
-              <a 
+
+              <a
                 href={pdfUrl}
                 download
                 onClick={(e) => e.stopPropagation()}
@@ -671,6 +666,21 @@ function ScheduleRenderer({ section, items, meta }) {
     const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://unionchurch.in/api';
     const pdfUrl = `${API_URL}/${documentPath}`;
 
+    if (section === 'morning_prayer') {
+      const parserPdfUrl = `${API_URL}/speaking_schedules.php?action=document&upload_id=${encodeURIComponent(meta?.id || '')}`;
+      return <MorningPrayerPdfTable pdfUrl={parserPdfUrl} meta={meta} />;
+    }
+
+    if (section === 'monday_prayer') {
+      const parserPdfUrl = `${API_URL}/speaking_schedules.php?action=document&upload_id=${encodeURIComponent(meta?.id || '')}`;
+      return <MondayPrayerPdfTable pdfUrl={parserPdfUrl} meta={meta} />;
+    }
+
+    if (section === 'evening_zoom_prayer') {
+      const parserPdfUrl = `${API_URL}/speaking_schedules.php?action=document&upload_id=${encodeURIComponent(meta?.id || '')}`;
+      return <EveningZoomPrayerPdfTable pdfUrl={parserPdfUrl} meta={meta} />;
+    }
+
     return <PdfThumbnailViewer pdfUrl={pdfUrl} title={meta?.title} />;
   }
 
@@ -707,6 +717,633 @@ function ScheduleRenderer({ section, items, meta }) {
   }
 
   return null
+}
+
+function MorningPrayerPdfTable({ pdfUrl, meta }) {
+  const [parsedItems, setParsedItems] = useState([])
+  const [parsedMeta, setParsedMeta] = useState(meta)
+  const [parsing, setParsing] = useState(true)
+  const [parseError, setParseError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function parseMorningPrayerPdf() {
+      try {
+        const pdfjsLib = await loadPdfJs()
+        const loadingTask = pdfjsLib.getDocument(pdfUrl)
+        const pdf = await loadingTask.promise
+        const textItems = []
+
+        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+          const pdfPage = await pdf.getPage(pageNumber)
+          const textContent = await pdfPage.getTextContent()
+
+          textContent.items.forEach((item) => {
+            const text = String(item.str || '').trim()
+            if (!text) return
+
+            textItems.push({
+              text,
+              x: Number(item.transform?.[4] || 0),
+              y: Number(item.transform?.[5] || 0),
+              pageNumber,
+            })
+          })
+        }
+
+        const result = parseMorningPrayerTextItems(textItems)
+        const upcomingItems = getUpcomingItems(result.items)
+
+        if (cancelled) return
+
+        setParsedItems(upcomingItems)
+        setParsedMeta({
+          ...meta,
+          meta_json: {
+            ...(meta?.meta_json || {}),
+            ...result.meta,
+            is_direct_pdf: false,
+          },
+        })
+      } catch (error) {
+        console.error('Unable to parse Morning Prayer PDF:', error)
+        if (!cancelled) {
+          setParseError('The Morning Prayer PDF could not be converted into table rows.')
+        }
+      } finally {
+        if (!cancelled) setParsing(false)
+      }
+    }
+
+    parseMorningPrayerPdf()
+
+    return () => {
+      cancelled = true
+    }
+  }, [pdfUrl, meta])
+
+  if (parsing) {
+    return (
+      <section style={ui.scheduleBox}>
+        <SectionHeader
+          title="Morning Prayer List"
+          subtitle="Reading the uploaded schedule..."
+        />
+      </section>
+    )
+  }
+
+  if (parseError) {
+    return <PdfThumbnailViewer pdfUrl={pdfUrl} title={parseError} />
+  }
+
+  return <MorningPrayerTable items={parsedItems} meta={parsedMeta} />
+}
+
+async function loadPdfJs() {
+  if (window.pdfjsLib) return window.pdfjsLib
+
+  const existingScript = document.querySelector('script[data-pdfjs="speaking-schedules"]')
+
+  if (existingScript) {
+    await new Promise((resolve, reject) => {
+      if (window.pdfjsLib) {
+        resolve()
+        return
+      }
+
+      existingScript.addEventListener('load', resolve, { once: true })
+      existingScript.addEventListener('error', reject, { once: true })
+    })
+  } else {
+    const script = document.createElement('script')
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'
+    script.dataset.pdfjs = 'speaking-schedules'
+    document.head.appendChild(script)
+
+    await new Promise((resolve, reject) => {
+      script.addEventListener('load', resolve, { once: true })
+      script.addEventListener('error', reject, { once: true })
+    })
+  }
+
+  if (!window.pdfjsLib) {
+    throw new Error('PDF.js failed to load')
+  }
+
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
+
+  return window.pdfjsLib
+}
+
+function parseMorningPrayerTextItems(textItems) {
+  const groupedLines = []
+
+  textItems
+    .sort((a, b) => a.pageNumber - b.pageNumber || b.y - a.y || a.x - b.x)
+    .forEach((item) => {
+      let line = groupedLines.find(
+        (candidate) =>
+          candidate.pageNumber === item.pageNumber && Math.abs(candidate.y - item.y) <= 2.5
+      )
+
+      if (!line) {
+        line = { pageNumber: item.pageNumber, y: item.y, items: [] }
+        groupedLines.push(line)
+      }
+
+      line.items.push(item)
+    })
+
+  const rows = []
+  let sortOrder = 0
+
+  groupedLines.forEach((line) => {
+    const cells = {
+      date: [],
+      day: [],
+      presidingBy: [],
+      speaker: [],
+    }
+
+    line.items
+      .sort((a, b) => a.x - b.x)
+      .forEach((item) => {
+        if (item.x < 115) cells.date.push(item.text)
+        else if (item.x < 195) cells.day.push(item.text)
+        else if (item.x < 365) cells.presidingBy.push(item.text)
+        else cells.speaker.push(item.text)
+      })
+
+    const dateText = cells.date.join(' ').trim()
+    const dateMatch = dateText.match(/\b(\d{2})[./-](\d{2})[./-](\d{4})\b/)
+    if (!dateMatch) return
+
+    const [, day, month, year] = dateMatch
+    const scheduleDate = `${year}-${month}-${day}`
+    const parsedDate = parseDateForCompare(scheduleDate)
+    if (!parsedDate) return
+
+    const dayName = cells.day.join(' ').trim() || parsedDate.toLocaleDateString('en-IN', {
+      weekday: 'long',
+    })
+
+    rows.push({
+      id: `morning-prayer-${scheduleDate}-${sortOrder}`,
+      schedule_date: scheduleDate,
+      month_label: parsedDate.toLocaleDateString('en-IN', {
+        month: 'long',
+        year: 'numeric',
+      }),
+      day_name: dayName,
+      sort_order: sortOrder,
+      data_json: {
+        schedule_date: scheduleDate,
+        day: dayName,
+        presiding_by: cells.presidingBy.join(' ').replace(/\s+/g, ' ').trim(),
+        speaker: cells.speaker.join(' ').replace(/\s+/g, ' ').trim(),
+      },
+    })
+
+    sortOrder += 1
+  })
+
+  const fullText = textItems
+    .sort((a, b) => a.pageNumber - b.pageNumber || b.y - a.y || a.x - b.x)
+    .map((item) => item.text)
+    .join(' ')
+    .replace(/\s+/g, ' ')
+
+  const meetingIdMatch = fullText.match(/Meeting\s*ID\s*:?\s*([\d ]{8,})/i)
+  const passcodeMatch = fullText.match(/Pass[\s-]*code\s*:?\s*([A-Za-z0-9]+)/i)
+
+  return {
+    items: rows,
+    meta: {
+      meeting_id: meetingIdMatch?.[1]?.trim() || '218382 5185',
+      passcode: passcodeMatch?.[1]?.trim() || '12345',
+    },
+  }
+}
+
+function MondayPrayerPdfTable({ pdfUrl, meta }) {
+  const [parsedItems, setParsedItems] = useState([])
+  const [parsedMeta, setParsedMeta] = useState(meta)
+  const [parsing, setParsing] = useState(true)
+  const [parseError, setParseError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function parseMondayPrayerPdf() {
+      try {
+        const pdfjsLib = await loadPdfJs()
+        const loadingTask = pdfjsLib.getDocument(pdfUrl)
+        const pdf = await loadingTask.promise
+        const textItems = []
+
+        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+          const pdfPage = await pdf.getPage(pageNumber)
+          const textContent = await pdfPage.getTextContent()
+
+          textContent.items.forEach((item) => {
+            const text = String(item.str || '').trim()
+            if (!text) return
+
+            textItems.push({
+              text,
+              x: Number(item.transform?.[4] || 0),
+              y: Number(item.transform?.[5] || 0),
+              pageNumber,
+            })
+          })
+        }
+
+        const result = parseMondayPrayerTextItems(textItems)
+        const upcomingItems = getUpcomingItems(result.items)
+
+        if (cancelled) return
+
+        setParsedItems(upcomingItems)
+        setParsedMeta({
+          ...meta,
+          meta_json: {
+            ...(meta?.meta_json || {}),
+            ...result.meta,
+            is_direct_pdf: false,
+          },
+        })
+      } catch (error) {
+        console.error('Unable to parse Monday Prayer PDF:', error)
+        if (!cancelled) {
+          setParseError('The Monday Prayer PDF could not be converted into table rows.')
+        }
+      } finally {
+        if (!cancelled) setParsing(false)
+      }
+    }
+
+    parseMondayPrayerPdf()
+
+    return () => {
+      cancelled = true
+    }
+  }, [pdfUrl, meta])
+
+  if (parsing) {
+    return (
+      <section style={ui.scheduleBox}>
+        <SectionHeader
+          title="Monday Prayer"
+          subtitle="Reading the uploaded schedule..."
+        />
+      </section>
+    )
+  }
+
+  if (parseError) {
+    return <PdfThumbnailViewer pdfUrl={pdfUrl} title={parseError} />
+  }
+
+  return <MondayPrayerTable items={parsedItems} meta={parsedMeta} />
+}
+
+function parseMondayPrayerTextItems(textItems) {
+  const groupedLines = []
+
+  textItems
+    .sort((a, b) => a.pageNumber - b.pageNumber || b.y - a.y || a.x - b.x)
+    .forEach((item) => {
+      let line = groupedLines.find(
+        (candidate) =>
+          candidate.pageNumber === item.pageNumber && Math.abs(candidate.y - item.y) <= 2.5
+      )
+
+      if (!line) {
+        line = { pageNumber: item.pageNumber, y: item.y, items: [] }
+        groupedLines.push(line)
+      }
+
+      line.items.push(item)
+    })
+
+  const rows = []
+  let currentRow = null
+  let sortOrder = 0
+
+  groupedLines
+    .sort((a, b) => a.pageNumber - b.pageNumber || b.y - a.y)
+    .forEach((line) => {
+      const cells = {
+        date: [],
+        presidedBy: [],
+        messageBy: [],
+        worshipLedBy: [],
+        prayerZones: [],
+      }
+
+      line.items
+        .sort((a, b) => a.x - b.x)
+        .forEach((item) => {
+          if (item.x < 125) cells.date.push(item.text)
+          else if (item.x < 285) cells.presidedBy.push(item.text)
+          else if (item.x < 455) cells.messageBy.push(item.text)
+          else if (item.x < 575) cells.worshipLedBy.push(item.text)
+          else cells.prayerZones.push(item.text)
+        })
+
+      const dateText = cells.date.join(' ').trim()
+      const dateMatch = dateText.match(/\b(\d{2})[./-](\d{2})[./-](\d{4})\b/)
+
+      if (dateMatch) {
+        const [, day, month, year] = dateMatch
+        const scheduleDate = `${year}-${month}-${day}`
+        const parsedDate = parseDateForCompare(scheduleDate)
+        if (!parsedDate) return
+
+        currentRow = {
+          id: `monday-prayer-${scheduleDate}-${sortOrder}`,
+          schedule_date: scheduleDate,
+          month_label: parsedDate.toLocaleDateString('en-IN', {
+            month: 'long',
+            year: 'numeric',
+          }),
+          day_name: 'Monday',
+          sort_order: sortOrder,
+          data_json: {
+            schedule_date: scheduleDate,
+            presided_by: cells.presidedBy.join(' ').replace(/\s+/g, ' ').trim(),
+            message_by: cells.messageBy.join(' ').replace(/\s+/g, ' ').trim(),
+            worship_led_by: cells.worshipLedBy.join(' ').replace(/\s+/g, ' ').trim(),
+            participating_prayer_zones: cells.prayerZones.join(' ').replace(/\s+/g, ' ').trim(),
+          },
+          parserPage: line.pageNumber,
+          parserY: line.y,
+        }
+
+        rows.push(currentRow)
+        sortOrder += 1
+        return
+      }
+
+      if (
+        currentRow &&
+        currentRow.parserPage === line.pageNumber &&
+        Math.abs(currentRow.parserY - line.y) <= 24
+      ) {
+        const additions = {
+          presided_by: cells.presidedBy.join(' ').trim(),
+          message_by: cells.messageBy.join(' ').trim(),
+          worship_led_by: cells.worshipLedBy.join(' ').trim(),
+          participating_prayer_zones: cells.prayerZones.join(' ').trim(),
+        }
+
+        Object.entries(additions).forEach(([key, value]) => {
+          if (!value) return
+          currentRow.data_json[key] = `${currentRow.data_json[key]} ${value}`
+            .replace(/\s+/g, ' ')
+            .trim()
+        })
+
+        currentRow.parserY = line.y
+      }
+    })
+
+  rows.forEach((row) => {
+    delete row.parserPage
+    delete row.parserY
+  })
+
+  const fullText = textItems
+    .sort((a, b) => a.pageNumber - b.pageNumber || b.y - a.y || a.x - b.x)
+    .map((item) => item.text)
+    .join(' ')
+    .replace(/\s+/g, ' ')
+
+  const meetingIdMatch = fullText.match(/(?:Zoom\s*)?ID\s*:?\s*([\d ]{8,})/i)
+  const passcodeMatch = fullText.match(/Passcode\s*:?\s*([A-Za-z0-9]+)/i)
+
+  return {
+    items: rows,
+    meta: {
+      zoom_id: meetingIdMatch?.[1]?.trim() || '2183825185',
+      passcode: passcodeMatch?.[1]?.trim() || '12345',
+    },
+  }
+}
+
+function EveningZoomPrayerPdfTable({ pdfUrl, meta }) {
+  const [parsedItems, setParsedItems] = useState([])
+  const [parsedMeta, setParsedMeta] = useState(meta)
+  const [parsing, setParsing] = useState(true)
+  const [parseError, setParseError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function parseEveningZoomPrayerPdf() {
+      try {
+        const pdfjsLib = await loadPdfJs()
+        const loadingTask = pdfjsLib.getDocument(pdfUrl)
+        const pdf = await loadingTask.promise
+        const textItems = []
+
+        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+          const pdfPage = await pdf.getPage(pageNumber)
+          const textContent = await pdfPage.getTextContent()
+
+          textContent.items.forEach((item) => {
+            const text = String(item.str || '').trim()
+            if (!text) return
+
+            textItems.push({
+              text,
+              x: Number(item.transform?.[4] || 0),
+              y: Number(item.transform?.[5] || 0),
+              pageNumber,
+            })
+          })
+        }
+
+        const result = parseEveningZoomPrayerTextItems(textItems)
+        const upcomingItems = getUpcomingItems(result.items)
+
+        if (cancelled) return
+
+        setParsedItems(upcomingItems)
+        setParsedMeta({
+          ...meta,
+          ...result.meta,
+          meta_json: {
+            ...(meta?.meta_json || {}),
+            ...result.meta,
+            is_direct_pdf: false,
+          },
+        })
+      } catch (error) {
+        console.error('Unable to parse Evening Zoom Prayer PDF:', error)
+        if (!cancelled) {
+          setParseError('The Evening Zoom Prayer PDF could not be converted into table rows.')
+        }
+      } finally {
+        if (!cancelled) setParsing(false)
+      }
+    }
+
+    parseEveningZoomPrayerPdf()
+
+    return () => {
+      cancelled = true
+    }
+  }, [pdfUrl, meta])
+
+  if (parsing) {
+    return (
+      <section style={ui.scheduleBox}>
+        <SectionHeader
+          title="Evening Zoom Prayer"
+          subtitle="Reading the uploaded schedule..."
+        />
+      </section>
+    )
+  }
+
+  if (parseError) {
+    return <PdfThumbnailViewer pdfUrl={pdfUrl} title={parseError} />
+  }
+
+  return <EveningZoomPrayerTable items={parsedItems} meta={parsedMeta} />
+}
+
+function parseEveningZoomPrayerTextItems(textItems) {
+  const groupedLines = []
+
+  textItems
+    .sort((a, b) => a.pageNumber - b.pageNumber || b.y - a.y || a.x - b.x)
+    .forEach((item) => {
+      let line = groupedLines.find(
+        (candidate) =>
+          candidate.pageNumber === item.pageNumber && Math.abs(candidate.y - item.y) <= 2.5
+      )
+
+      if (!line) {
+        line = { pageNumber: item.pageNumber, y: item.y, items: [] }
+        groupedLines.push(line)
+      }
+
+      line.items.push(item)
+    })
+
+  const rows = []
+  let currentRow = null
+  let sortOrder = 0
+
+  groupedLines
+    .sort((a, b) => a.pageNumber - b.pageNumber || b.y - a.y)
+    .forEach((line) => {
+      const cells = {
+        date: [],
+        day: [],
+        leader: [],
+        speaker: [],
+        worship: [],
+      }
+
+      line.items
+        .sort((a, b) => a.x - b.x)
+        .forEach((item) => {
+          if (item.x < 100) cells.date.push(item.text)
+          else if (item.x < 165) cells.day.push(item.text)
+          else if (item.x < 300) cells.leader.push(item.text)
+          else if (item.x < 445) cells.speaker.push(item.text)
+          else cells.worship.push(item.text)
+        })
+
+      const dateText = cells.date.join(' ').trim()
+      const dateMatch = dateText.match(/\b(\d{2})[./-](\d{2})[./-](\d{4})\b/)
+
+      if (dateMatch) {
+        const [, day, month, year] = dateMatch
+        const scheduleDate = `${year}-${month}-${day}`
+        const parsedDate = parseDateForCompare(scheduleDate)
+        if (!parsedDate) return
+
+        const dayName = cells.day.join(' ').trim() || parsedDate.toLocaleDateString('en-IN', {
+          weekday: 'long',
+        })
+
+        currentRow = {
+          id: `evening-zoom-prayer-${scheduleDate}-${sortOrder}`,
+          schedule_date: scheduleDate,
+          month_label: parsedDate.toLocaleDateString('en-IN', {
+            month: 'long',
+            year: 'numeric',
+          }),
+          day_name: dayName,
+          sort_order: sortOrder,
+          data_json: {
+            schedule_date: scheduleDate,
+            day: dayName,
+            leader: cells.leader.join(' ').replace(/\s+/g, ' ').trim(),
+            speaker: cells.speaker.join(' ').replace(/\s+/g, ' ').trim(),
+            worship: cells.worship.join(' ').replace(/\s+/g, ' ').trim(),
+          },
+          parserPage: line.pageNumber,
+          parserY: line.y,
+        }
+
+        rows.push(currentRow)
+        sortOrder += 1
+        return
+      }
+
+      if (
+        currentRow &&
+        currentRow.parserPage === line.pageNumber &&
+        Math.abs(currentRow.parserY - line.y) <= 22
+      ) {
+        const additions = {
+          leader: cells.leader.join(' ').trim(),
+          speaker: cells.speaker.join(' ').trim(),
+          worship: cells.worship.join(' ').trim(),
+        }
+
+        Object.entries(additions).forEach(([key, value]) => {
+          if (!value) return
+          currentRow.data_json[key] = `${currentRow.data_json[key]} ${value}`
+            .replace(/\s+/g, ' ')
+            .trim()
+        })
+
+        currentRow.parserY = line.y
+      }
+    })
+
+  rows.forEach((row) => {
+    delete row.parserPage
+    delete row.parserY
+  })
+
+  const orderedText = textItems
+    .sort((a, b) => a.pageNumber - b.pageNumber || b.y - a.y || a.x - b.x)
+    .map((item) => item.text)
+    .join(' ')
+    .replace(/\s+/g, ' ')
+
+  const meetingIdMatch = orderedText.match(/Zoom\s*ID\s*:?\s*([\d ]{8,})/i)
+  const passcodeMatch = orderedText.match(/Passcode\s*:?\s*([A-Za-z0-9]+)/i)
+  const noteMatch = orderedText.match(/NB\s*:?\s*-?\s*(.+?)\s+PROGRAM\s*:/i)
+
+  return {
+    items: rows,
+    meta: {
+      zoom_id: meetingIdMatch?.[1]?.trim() || '2183825185',
+      passcode: passcodeMatch?.[1]?.trim() || '12345',
+      note: noteMatch?.[1]?.trim() || '',
+    },
+  }
 }
 
 function SundayWorshipTable({ items }) {
@@ -783,7 +1420,7 @@ function MorningPrayerTable({ items, meta }) {
 
       <InfoGrid
         items={[
-          { label: 'Time', value: '07:00 AM – 08:00 AM' },
+          { label: 'Time', value: '07:00 AM â€“ 08:00 AM' },
           { label: 'Meeting ID', value: zoomId },
           { label: 'Passcode', value: passcode },
         ]}
@@ -1041,7 +1678,7 @@ function CEUnionTable({ items }) {
                   <TableCell>{formatDate(getDateValue(item))}</TableCell>
                   <TableCell>{show(getValue(data, ['speaker', 'Speaker']))}</TableCell>
                   <TableCell>{show(getValue(data, ['topic', 'Topic']))}</TableCell>
-                  <TableCell>{show(getValue(data, ['presiding', 'presiding_by', 'presided_by', 'Presiding', 'PRESIDING']))}</TableCell>
+                  <TableCell>{getValue(data, ['presiding', 'presiding_by', 'presided_by', 'Presiding', 'PRESIDING']) || ''}</TableCell>
                 </tr>
               )
             })}
@@ -1175,7 +1812,7 @@ function EveningZoomPrayerTable({ items, meta }) {
     <section style={ui.scheduleBox}>
       <SectionHeader
         title="Evening Zoom Prayer"
-        subtitle="C O C U C, Bhubaneswar | 07:00 PM – 08:00 PM"
+        subtitle="C O C U C, Bhubaneswar | 07:00 PM â€“ 08:00 PM"
       />
 
       <EveningZoomPrayerGreeting />
@@ -1270,7 +1907,7 @@ function MorningPrayerGreeting() {
             letterSpacing: '0.08em',
           }}
         >
-          — PSALM 5:3
+          â€” PSALM 5:3
         </p>
       </div>
 
@@ -1576,7 +2213,7 @@ function EveningZoomPrayerGreeting() {
             </div>
 
             <div style={{ fontSize: '22px', fontWeight: 900 }}>
-              07:00 PM – 08:00 PM IST
+              07:00 PM â€“ 08:00 PM IST
             </div>
           </div>
 
@@ -1678,8 +2315,8 @@ function QuarterlyPrayerGreeting() {
             lineHeight: 1.65,
           }}
         >
-          “The earnest prayer of a righteous person has great power and produces
-          wonderful results.”
+          â€œThe earnest prayer of a righteous person has great power and produces
+          wonderful results.â€
         </p>
 
         <p
@@ -1691,7 +2328,7 @@ function QuarterlyPrayerGreeting() {
             letterSpacing: '0.08em',
           }}
         >
-          — JAMES 5:16
+          â€” JAMES 5:16
         </p>
       </div>
 
@@ -1747,7 +2384,7 @@ function QuarterlyPrayerGreeting() {
             </div>
 
             <div style={{ fontSize: '20px', fontWeight: 900 }}>
-              6th – 11th July 2026
+              6th â€“ 11th July 2026
             </div>
           </div>
 
@@ -1789,7 +2426,7 @@ function QuarterlyPrayerGreeting() {
 
         <p style={{ margin: 0, color: '#222', lineHeight: 1.85 }}>
           Each evening, we will direct our hearts toward specific mission
-          fields, communities, and generations — interceding for transformation,
+          fields, communities, and generations â€” interceding for transformation,
           protection, and spiritual growth. These are not ordinary prayer
           meetings; they are moments where the entire church family unites in
           purpose and faith.
@@ -1814,7 +2451,7 @@ function InfoGrid({ items }) {
       {items.map((item) => (
         <div key={item.label} style={ui.infoCard}>
           <span style={ui.infoLabel}>{item.label}</span>
-          <span style={ui.infoValue}>{item.value || '—'}</span>
+          <span style={ui.infoValue}>{item.value || 'â€”'}</span>
         </div>
       ))}
     </div>
@@ -2081,7 +2718,7 @@ function parseDateForCompare(value) {
 }
 
 function formatDate(value) {
-  if (!value) return '—'
+  if (!value) return 'â€”'
 
   if (/^\d{4}-\d{2}-\d{2}/.test(value)) {
     const [year, month, day] = value.slice(0, 10).split('-')
@@ -2104,12 +2741,12 @@ function formatDate(value) {
 }
 
 function show(value) {
-  if (value === undefined || value === null || value === '') return '—'
+  if (value === undefined || value === null || value === '') return 'â€”'
   if (typeof value === 'object') {
     try {
       return JSON.stringify(value)
     } catch {
-      return '—'
+      return 'â€”'
     }
   }
   return String(value)

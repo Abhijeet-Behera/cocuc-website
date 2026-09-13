@@ -13,10 +13,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 require_once 'db_config.php';
 require_once 'jwt_helper.php';
 
+date_default_timezone_set('Asia/Kolkata');
+
 $method = $_SERVER['REQUEST_METHOD'];
 
 // Helper to log developer actions
-function logDeveloperActionLocal($pdo, $email, $action, $table, $details) {
+function logDeveloperActionLocal($pdo, $email, $action, $table, $details)
+{
     if (function_exists('logDeveloperAction')) {
         logDeveloperAction($pdo, $email, $action, $table, $details);
     } else {
@@ -32,7 +35,40 @@ function logDeveloperActionLocal($pdo, $email, $action, $table, $details) {
 if ($method === 'GET') {
     $action = $_GET['action'] ?? '';
 
-    if ($action === 'admin_list') {
+    if ($action === 'document') {
+        $upload_id = $_GET['upload_id'] ?? null;
+        if (!$upload_id) {
+            http_response_code(400);
+            echo json_encode(["error" => "Missing upload_id"]);
+            exit;
+        }
+
+        $stmt = $pdo->prepare("SELECT pdf_file FROM speaking_schedule_uploads WHERE id = ? AND status = 'published'");
+        $stmt->execute([$upload_id]);
+        $upload = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$upload || empty($upload['pdf_file'])) {
+            http_response_code(404);
+            echo json_encode(["error" => "Published PDF not found"]);
+            exit;
+        }
+
+        $uploadRoot = realpath(__DIR__ . '/uploads/speaking_schedules');
+        $pdfPath = realpath(__DIR__ . '/' . $upload['pdf_file']);
+
+        if (!$uploadRoot || !$pdfPath || !str_starts_with($pdfPath, $uploadRoot . DIRECTORY_SEPARATOR) || !is_file($pdfPath)) {
+            http_response_code(404);
+            echo json_encode(["error" => "PDF file not found"]);
+            exit;
+        }
+
+        header('Content-Type: application/pdf');
+        header('Content-Length: ' . filesize($pdfPath));
+        header('Content-Disposition: inline; filename="' . basename($pdfPath) . '"');
+        readfile($pdfPath);
+        exit;
+
+    } elseif ($action === 'admin_list') {
         // Auth required
         $token = getBearerToken();
         if (!$token) {
@@ -119,7 +155,7 @@ if ($method === 'GET') {
         }
 
         // Get currently published upload meta
-        $stmt = $pdo->prepare("SELECT * FROM speaking_schedule_uploads WHERE sub_section = ? AND status = 'published' LIMIT 1");
+        $stmt = $pdo->prepare("SELECT * FROM speaking_schedule_uploads WHERE sub_section = ? AND status = 'published' ORDER BY created_at DESC, id DESC LIMIT 1");
         $stmt->execute([$sub_section]);
         $upload = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -215,9 +251,9 @@ if ($method === 'GET') {
         $title = $sub_section . ' Schedule';
         $period_start = date('Y-m-d');
         $period_end = date('Y-m-d', strtotime('+6 months'));
-        
+
         $meta_json = [
-            "is_direct_pdf" => true, 
+            "is_direct_pdf" => true,
             "document_path" => 'uploads/speaking_schedules/' . $destFileName
         ];
 
@@ -238,7 +274,7 @@ if ($method === 'GET') {
         // Insert a single dummy item representing this PDF 
         // to maintain compatibility with existing API response structure
         $stmtInsert = $pdo->prepare("INSERT INTO speaking_schedule_items (upload_id, sub_section, schedule_date, month_label, day_name, data_json, sort_order, is_published) VALUES (?, ?, ?, ?, ?, ?, ?, 0)");
-        
+
         $itemData = [
             "schedule_date" => date('Y-m-d'),
             "month_label" => date('F Y'),

@@ -282,4 +282,18 @@ class PrayerStorageService
         }
         file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
     }
+
+    public function getTotalRequestsCount(): int
+    {
+        if ($this->pdo) {
+            try {
+                $stmt = $this->pdo->query("SELECT COUNT(*) FROM prayer_requests");
+                return (int)$stmt->fetchColumn();
+            } catch (Throwable $e) {
+                // fallback
+            }
+        }
+        $list = $this->readJsonStore($this->jsonFilePath);
+        return count($list);
+    }
 }

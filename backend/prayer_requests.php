@@ -21,7 +21,7 @@ if ($requestOrigin !== '' && in_array($requestOrigin, $allowedOrigins, true)) {
     header('Access-Control-Allow-Origin: *');
 }
 
-header('Access-Control-Allow-Methods: POST, OPTIONS');
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -36,6 +36,23 @@ function sendResponse(int $status, array $data): void
     exit;
 }
 
+require_once __DIR__ . '/services/PrayerStorageService.php';
+require_once __DIR__ . '/services/PrayerMailService.php';
+
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    $action = $_GET['action'] ?? '';
+    if ($action === 'count') {
+        try {
+            $storage = new PrayerStorageService();
+            $count = $storage->getTotalRequestsCount();
+            sendResponse(200, ['success' => true, 'count' => $count]);
+        } catch (Throwable $e) {
+            sendResponse(200, ['success' => true, 'count' => 0]);
+        }
+    }
+    sendResponse(400, ['success' => false, 'error' => 'Invalid GET action.']);
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendResponse(405, [
         'success' => false,
@@ -48,8 +65,6 @@ if (file_exists(__DIR__ . '/env.php')) {
     require_once __DIR__ . '/env.php';
 }
 
-require_once __DIR__ . '/services/PrayerStorageService.php';
-require_once __DIR__ . '/services/PrayerMailService.php';
 
 // Read JSON payload
 $rawInput = file_get_contents('php://input');
@@ -96,6 +111,17 @@ if (!empty($errors)) {
         'error' => implode(' ', $errors),
         'errors' => $errors
     ]);
+}
+
+$badWords = ['fuck', 'shit', 'bitch', 'asshole', 'cunt', 'dick', 'pussy', 'bastard', 'whore', 'slut', 'fag', 'nigger', 'nigga', 'cock'];
+$msgLower = strtolower($requestText);
+foreach ($badWords as $word) {
+    if (strpos($msgLower, $word) !== false) {
+        sendResponse(400, [
+            'success' => false,
+            'error' => 'Your prayer request contains inappropriate language. Please rephrase.'
+        ]);
+    }
 }
 
 try {

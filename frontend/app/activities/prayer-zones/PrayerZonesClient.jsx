@@ -1,21 +1,76 @@
 'use client'
 
-import React, { useState, useMemo, useEffect } from 'react'
+import React, { useState, useMemo, useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import PageHeader from '@/components/PageHeader'
 import { PRAYER_ZONES_DATA, TOTAL_LOCALITIES_COUNT } from '@/data/prayerZonesData'
 import styles from './prayer-zones.module.css'
+import { MapPin, Map, Heart, BookOpen, Users, PhoneCall, HandHeart, X, Sparkles } from 'lucide-react'
 
 const API_URL =
   typeof window !== 'undefined' && window.location.hostname === 'localhost'
     ? 'http://localhost:8000'
     : (process.env.NEXT_PUBLIC_API_URL || 'https://unionchurch.in/api')
 
+const BAD_WORDS = ['fuck', 'shit', 'bitch', 'asshole', 'cunt', 'dick', 'pussy', 'bastard', 'whore', 'slut', 'fag', 'nigger', 'nigga', 'cock'];
+
+function CountUp({ end, duration = 1.5 }) {
+  const [count, setCount] = useState(0);
+  const nodeRef = useRef(null);
+
+  useEffect(() => {
+    let timer;
+    let observer = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) {
+        let currentStep = 0;
+        const totalSteps = 30;
+        const stepTime = (duration * 1000) / totalSteps;
+        const increment = end / totalSteps;
+        
+        clearInterval(timer);
+        timer = setInterval(() => {
+          currentStep++;
+          setCount(Math.min(end, Math.floor(increment * currentStep)));
+          if (currentStep >= totalSteps) {
+            setCount(end);
+            clearInterval(timer);
+          }
+        }, stepTime);
+      } else {
+        clearInterval(timer);
+        setCount(0);
+      }
+    });
+    
+    if (nodeRef.current) observer.observe(nodeRef.current);
+    
+    return () => {
+      clearInterval(timer);
+      observer.disconnect();
+    }
+  }, [end, duration]);
+
+  return <span ref={nodeRef}>{count}</span>;
+}
+
 export default function PrayerZonesClient() {
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedRegion, setSelectedRegion] = useState('All')
+  const [localityQuery, setLocalityQuery] = useState('')
+  const [pincodeQuery, setPincodeQuery] = useState('')
   const [expandedCards, setExpandedCards] = useState({})
   const [activeModalZone, setActiveModalZone] = useState(null)
   const [toastMessage, setToastMessage] = useState('')
+  const [totalPrayers, setTotalPrayers] = useState(0)
+
+  useEffect(() => {
+    fetch(`${API_URL}/prayer_requests.php?action=count`)
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.success && typeof data.count === 'number') {
+          setTotalPrayers(data.count)
+        }
+      })
+      .catch(err => console.warn('Failed to fetch prayer count:', err))
+  }, [])
 
   // Form state
   const [prayerFormData, setPrayerFormData] = useState({
@@ -23,6 +78,7 @@ export default function PrayerZonesClient() {
     email: '',
     phone: '',
     category: '',
+    otherCategory: '',
     locality: '',
     message: '',
   })
@@ -37,7 +93,8 @@ export default function PrayerZonesClient() {
         name: '',
         email: '',
         phone: '',
-        category: `${activeModalZone.zoneName} (Zone #${activeModalZone.id})`,
+        category: '',
+        otherCategory: '',
         locality: '',
         message: '',
       })
@@ -45,11 +102,14 @@ export default function PrayerZonesClient() {
       setSubmittedSuccess(false)
       setIsSubmitting(false)
       document.body.style.overflow = 'hidden'
+      document.documentElement.style.overflow = 'hidden'
     } else {
       document.body.style.overflow = ''
+      document.documentElement.style.overflow = ''
     }
     return () => {
       document.body.style.overflow = ''
+      document.documentElement.style.overflow = ''
     }
   }, [activeModalZone])
 
@@ -64,47 +124,31 @@ export default function PrayerZonesClient() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
 
-  // Region Categories for filter pills
-  const regions = useMemo(() => [
-    { label: 'All Zones', value: 'All', count: PRAYER_ZONES_DATA.length },
-    { label: 'Central', value: 'Central', count: PRAYER_ZONES_DATA.filter((z) => z.region === 'Central').length },
-    { label: 'North', value: 'North', count: PRAYER_ZONES_DATA.filter((z) => z.region === 'North' || z.region === 'North-West').length },
-    { label: 'East', value: 'East', count: PRAYER_ZONES_DATA.filter((z) => z.region === 'East').length },
-    { label: 'South', value: 'South', count: PRAYER_ZONES_DATA.filter((z) => z.region === 'South').length },
-    { label: 'West', value: 'West', count: PRAYER_ZONES_DATA.filter((z) => z.region === 'West').length },
-  ], [])
-
-  // Filtered dataset based on search & region filter
+  // Filtered dataset based on search
   const filteredZones = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase()
+    const locQ = localityQuery.trim().toLowerCase()
+    const pinQ = pincodeQuery.trim().toLowerCase()
 
     return PRAYER_ZONES_DATA.filter((zone) => {
-      // Region Filter check
-      let matchesRegion = false
-      if (selectedRegion === 'All') {
-        matchesRegion = true
-      } else if (selectedRegion === 'North') {
-        matchesRegion = zone.region === 'North' || zone.region === 'North-West'
-      } else {
-        matchesRegion = zone.region === selectedRegion
+      let locMatch = true
+      if (locQ) {
+        const titleMatch = zone.zoneName.toLowerCase().includes(locQ)
+        const shortMatch = zone.shortName.toLowerCase().includes(locQ)
+        const localityMatch = zone.localities.some((loc) => loc.toLowerCase().includes(locQ))
+        const coordinatorMatch = (zone.coordinators || []).some(
+          (c) => c.name.toLowerCase().includes(locQ) || (c.phone && c.phone.includes(locQ))
+        )
+        locMatch = titleMatch || shortMatch || localityMatch || coordinatorMatch
       }
 
-      if (!matchesRegion) return false
+      let pinMatch = true
+      if (pinQ) {
+        pinMatch = (zone.pincodes || [zone.pincode]).some((p) => p.toLowerCase().includes(pinQ))
+      }
 
-      if (!query) return true
-
-      // Search match in pincodes, title, description, localities, or coordinators
-      const pincodeMatch = (zone.pincodes || [zone.pincode]).some((p) => p.toLowerCase().includes(query))
-      const titleMatch = zone.zoneName.toLowerCase().includes(query)
-      const shortMatch = zone.shortName.toLowerCase().includes(query)
-      const localityMatch = zone.localities.some((loc) => loc.toLowerCase().includes(query))
-      const coordinatorMatch = (zone.coordinators || []).some(
-        (c) => c.name.toLowerCase().includes(query) || c.phone.includes(query)
-      )
-
-      return pincodeMatch || titleMatch || shortMatch || localityMatch || coordinatorMatch
+      return locMatch && pinMatch
     })
-  }, [searchQuery, selectedRegion])
+  }, [localityQuery, pincodeQuery])
 
   const showToast = (msg) => {
     setToastMessage(msg)
@@ -113,21 +157,20 @@ export default function PrayerZonesClient() {
     }, 3500)
   }
 
-  const handleCopyDetails = (zone) => {
-    const coordsStr = (zone.coordinators || [])
-      .map((c) => `${c.name}${c.phone ? ` (${c.phone})` : ''}`)
-      .join(', ')
-    const textToCopy = `📌 ${zone.zoneName} (Zone #${zone.id})\nPIN Code(s): ${(zone.pincodes || [zone.pincode]).join(', ')}\nCoordinators: ${coordsStr || 'Pastoral Team'}\nCovered Areas: ${zone.localities.join(', ')}`
-    navigator.clipboard.writeText(textToCopy)
-    showToast(`Copied details for ${zone.zoneName} to clipboard!`)
-  }
-
   const toggleExpandCard = (zoneId) => {
     setExpandedCards((prev) => ({
       ...prev,
       [zoneId]: !prev[zoneId],
     }))
   }
+
+  const isFormComplete = useMemo(() => {
+    const nameValid = prayerFormData.name.trim().length >= 2;
+    const contactValid = prayerFormData.email.trim().length > 0 || prayerFormData.phone.trim().length > 0;
+    const categoryValid = prayerFormData.category && (prayerFormData.category !== 'Other' || prayerFormData.otherCategory.trim().length > 0);
+    const msgValid = prayerFormData.message.trim().length >= 5;
+    return nameValid && contactValid && categoryValid && msgValid;
+  }, [prayerFormData]);
 
   const validateForm = () => {
     const nameStr = prayerFormData.name.trim()
@@ -163,6 +206,24 @@ export default function PrayerZonesClient() {
       return false
     }
 
+    if (!prayerFormData.category) {
+      setFormError('Please select a prayer category.')
+      return false
+    }
+
+    if (prayerFormData.category === 'Other' && !prayerFormData.otherCategory.trim()) {
+      setFormError('Please specify your custom category.')
+      return false
+    }
+    
+    // Profanity Filter
+    const msgLower = msgStr.toLowerCase();
+    const hasProfanity = BAD_WORDS.some(word => msgLower.includes(word));
+    if (hasProfanity) {
+      setFormError('Your prayer request contains inappropriate language. Please rephrase.');
+      return false;
+    }
+
     setFormError('')
     return true
   }
@@ -181,7 +242,7 @@ export default function PrayerZonesClient() {
       name: prayerFormData.name.trim(),
       email: prayerFormData.email.trim(),
       phone: prayerFormData.phone.trim(),
-      category: prayerFormData.category.trim() || activeModalZone.zoneName,
+      category: prayerFormData.category === 'Other' ? prayerFormData.otherCategory.trim() : prayerFormData.category,
       zone_id: activeModalZone.id,
       locality: prayerFormData.locality.trim(),
       request: prayerFormData.message.trim(),
@@ -225,7 +286,6 @@ export default function PrayerZonesClient() {
       }, 2000)
     } catch (err) {
       console.warn('Network / API error during prayer request submission:', err)
-      // If backend is unreachable or local development, still treat gracefully because local cache was saved
       setIsSubmitting(false)
       setSubmittedSuccess(true)
       setTimeout(() => {
@@ -237,102 +297,88 @@ export default function PrayerZonesClient() {
 
   return (
     <div className={styles.pageWrapper}>
-      {/* Background Animated Ambient Glowing Glass Orbs */}
-      <div className={styles.bgGlowContainer}>
-        <div className={styles.glowOrb1} />
-        <div className={styles.glowOrb2} />
-        <div className={styles.glowOrb3} />
-      </div>
-
-      {/* Hero Header */}
       <PageHeader
         category="Activities"
         title="Prayer Zones"
-        description="Official Directory of the 16 Church Prayer Zones — Connecting every street, family, and locality of Bhubaneswar through intercessory prayer and fellowship."
+        description="Official Directory of the Church Prayer Zones — Connecting every street, family, and locality of Bhubaneswar through intercessory prayer and fellowship."
       />
 
       <div className={styles.contentContainer}>
-        {/* ── Glass Statistics Bar ── */}
+        {/* ── Statistics Bar ── */}
         <div className={styles.statsGlassBar}>
           <div className={styles.statCard}>
-            <div className={styles.statIconWrapper}>📌</div>
+            <div className={styles.statIconWrapper}><MapPin size={24} /></div>
             <div>
-              <div className={styles.statNumber}>16</div>
+              <div className={styles.statNumber}><CountUp end={16} /></div>
               <div className={styles.statLabel}>Official Zones</div>
             </div>
           </div>
 
           <div className={styles.statCard}>
-            <div className={styles.statIconWrapper}>📍</div>
+            <div className={styles.statIconWrapper}><Map size={24} /></div>
             <div>
-              <div className={styles.statNumber}>{TOTAL_LOCALITIES_COUNT}+</div>
+              <div className={styles.statNumber}><CountUp end={TOTAL_LOCALITIES_COUNT} />+</div>
               <div className={styles.statLabel}>Localities Mapped</div>
             </div>
           </div>
 
           <div className={styles.statCard}>
-            <div className={styles.statIconWrapper}>🙏</div>
+            <div className={styles.statIconWrapper}><Heart size={24} /></div>
             <div>
-              <div className={styles.statNumber}>100%</div>
-              <div className={styles.statLabel}>City Coverage</div>
+              <div className={styles.statNumber}><CountUp end={totalPrayers} /></div>
+              <div className={styles.statLabel}>Prayers Received</div>
             </div>
           </div>
 
           <div className={styles.statCard}>
-            <div className={styles.statIconWrapper}>🗺️</div>
+            <div className={styles.statIconWrapper}><BookOpen size={24} /></div>
             <div>
-              <div className={styles.statNumber}>Bhubaneswar</div>
+              <div className={styles.statNumber} style={{ fontSize: '1.25rem' }}>Bhubaneswar</div>
               <div className={styles.statLabel}>Church Directory</div>
             </div>
           </div>
         </div>
 
-        {/* ── Control Header: Sticky Search & Filter Pills ── */}
+        {/* ── Control Header: Sticky Search ── */}
         <div className={styles.controlHeader}>
-          {/* Search Box */}
-          <div className={styles.searchBoxWrapper}>
-            <svg
-              className={styles.searchIcon}
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input
-              type="text"
-              className={styles.searchInput}
-              placeholder="Search by PIN Code (e.g. 751024, 751001), Locality (Patia, Old Town), or Coordinator..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-            {searchQuery && (
-              <button
-                className={styles.clearSearchBtn}
-                onClick={() => setSearchQuery('')}
-                aria-label="Clear search"
-              >
-                ✕
-              </button>
-            )}
-          </div>
+          <div className={styles.searchBoxesContainer}>
+            <div className={styles.searchBoxWrapper}>
+              <svg className={styles.searchIcon} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="text"
+                className={styles.searchInput}
+                placeholder="Search Area / Locality..."
+                value={localityQuery}
+                onChange={(e) => setLocalityQuery(e.target.value)}
+              />
+              {localityQuery && (
+                <button className={styles.clearSearchBtn} onClick={() => setLocalityQuery('')} aria-label="Clear">✕</button>
+              )}
+            </div>
+            
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', color: '#94a3b8', fontSize: '0.9rem' }}>
+              OR
+            </div>
 
-          {/* Filter Pills */}
-          <div className={styles.filterPillsRow}>
-            {regions.map((reg) => (
-              <button
-                key={reg.value}
-                className={`${styles.filterPill} ${selectedRegion === reg.value ? styles.filterPillActive : ''}`}
-                onClick={() => setSelectedRegion(reg.value)}
-              >
-                <span>{reg.label}</span>
-                <span className={styles.pillBadge}>{reg.count}</span>
-              </button>
-            ))}
+            <div className={styles.searchBoxWrapper}>
+              <svg className={styles.searchIcon} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <input
+                type="text"
+                className={styles.searchInput}
+                placeholder="Search PIN Code..."
+                value={pincodeQuery}
+                onChange={(e) => setPincodeQuery(e.target.value)}
+              />
+              {pincodeQuery && (
+                <button className={styles.clearSearchBtn} onClick={() => setPincodeQuery('')} aria-label="Clear">✕</button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -340,8 +386,8 @@ export default function PrayerZonesClient() {
         <div className={styles.resultsSummary}>
           <div className={styles.resultsCount}>
             Showing <span className={styles.resultsHighlight}>{filteredZones.length}</span> of {PRAYER_ZONES_DATA.length} Prayer Zones
-            {searchQuery && (
-              <span> matching &ldquo;<span className={styles.resultsHighlight}>{searchQuery}</span>&rdquo;</span>
+            {(localityQuery || pincodeQuery) && (
+              <span> matching filters</span>
             )}
           </div>
         </div>
@@ -360,34 +406,13 @@ export default function PrayerZonesClient() {
               return (
                 <div key={zone.id} className={styles.zoneCard}>
                   <div>
-                    {/* Header */}
-                    <div className={styles.cardHeader}>
-                      <span className={styles.pincodeBadge}>
-                        Zone #{zone.id}
-                      </span>
-                      <span className={styles.regionBadge}>{zone.region}</span>
-                    </div>
-
                     <h3 className={styles.zoneTitle}>{zone.zoneName}</h3>
-                    <p className={styles.zoneDescription}>{zone.description}</p>
-
-                    {/* Associated PIN Codes */}
-                    <div style={{ marginBottom: '0.85rem' }}>
-                      <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(255,255,255,0.5)', fontWeight: 700 }}>
-                        PIN Code(s):
-                      </span>
-                      <div className={styles.pincodesList}>
-                        {(zone.pincodes || [zone.pincode]).map((pin, i) => (
-                          <span key={i} className={styles.pincodeTag}>{pin}</span>
-                        ))}
-                      </div>
-                    </div>
 
                     {/* Coordinators Section */}
                     {zone.coordinators && zone.coordinators.length > 0 && (
                       <div className={styles.coordinatorsSection}>
                         <div className={styles.coordinatorsTitle}>
-                          <span>👥</span>
+                          <Users size={14} style={{ marginRight: '0.25rem' }} />
                           <span>Prayer Coordinators</span>
                         </div>
                         {zone.coordinators.map((coord, cIdx) => (
@@ -399,12 +424,10 @@ export default function PrayerZonesClient() {
                                 className={styles.coordinatorPhone}
                                 title="Call Coordinator"
                               >
-                                <span>📞</span>
+                                <PhoneCall size={12} style={{ marginRight: '0.15rem' }} />
                                 <span>{coord.phone}</span>
                               </a>
-                            ) : (
-                              <span style={{ fontSize: '0.75rem', opacity: 0.5 }}>Via Pastoral Office</span>
-                            )}
+                            ) : null}
                           </div>
                         ))}
                       </div>
@@ -414,15 +437,15 @@ export default function PrayerZonesClient() {
                     <div className={styles.localitiesSection}>
                       <div className={styles.localitiesHeader}>
                         <span className={styles.localitiesTitle}>
-                          Covered Areas ({zone.localities.length})
+                          Covered Areas
                         </span>
                       </div>
 
                       <div className={styles.localityTagList}>
                         {displayedLocalities.map((loc, idx) => {
                           const isMatch =
-                            searchQuery.trim().length > 0 &&
-                            loc.toLowerCase().includes(searchQuery.trim().toLowerCase())
+                            localityQuery.trim().length > 0 &&
+                            loc.toLowerCase().includes(localityQuery.trim().toLowerCase())
                           return (
                             <span
                               key={idx}
@@ -452,23 +475,11 @@ export default function PrayerZonesClient() {
                   {/* Actions Footer */}
                   <div className={styles.cardActions}>
                     <button
-                      className={styles.copyBtn}
-                      onClick={() => handleCopyDetails(zone)}
-                      title="Copy zone coordinators & covered areas"
-                    >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                      </svg>
-                      Copy Details
-                    </button>
-                    <button
                       className={styles.prayerRequestBtn}
                       onClick={() => setActiveModalZone(zone)}
+                      style={{ width: '100%' }}
                     >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                      </svg>
+                      <HandHeart size={16} style={{ marginRight: '0.25rem' }} />
                       Prayer Request
                     </button>
                   </div>
@@ -480,12 +491,12 @@ export default function PrayerZonesClient() {
           <div className={styles.noResultsCard}>
             <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🔍</div>
             <div className={styles.noResultsTitle}>No Prayer Zones Found</div>
-            <p>We couldn&apos;t find any postal zone or locality matching &ldquo;{searchQuery}&rdquo; in this region.</p>
+            <p>We couldn&apos;t find any postal zone or locality matching your search.</p>
             <button
               className={styles.resetBtn}
               onClick={() => {
-                setSearchQuery('')
-                setSelectedRegion('All')
+                setLocalityQuery('')
+                setPincodeQuery('')
               }}
             >
               Reset Filters
@@ -494,8 +505,8 @@ export default function PrayerZonesClient() {
         )}
       </div>
 
-      {/* ── Prayer Request Glass Modal ── */}
-      {activeModalZone && (
+      {/* ── Prayer Request Modal ── */}
+      {activeModalZone && typeof document !== 'undefined' && createPortal(
         <div className={styles.modalBackdrop} onClick={() => setActiveModalZone(null)}>
           <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
             <button
@@ -503,39 +514,40 @@ export default function PrayerZonesClient() {
               onClick={() => setActiveModalZone(null)}
               aria-label="Close modal"
             >
-              ✕
+              <X size={20} />
             </button>
 
             <h3 className={styles.modalHeaderTitle}>
               Submit Prayer Request
             </h3>
             <p className={styles.modalSubtitle}>
-              Zone #{activeModalZone.id}: {activeModalZone.zoneName}
+              {activeModalZone.zoneName}
             </p>
 
             {submittedSuccess ? (
-              <div style={{ textAlign: 'center', padding: '2rem 0' }}>
-                <div style={{ fontSize: '3.5rem', marginBottom: '0.75rem' }}>🙏</div>
-                <h4 style={{ fontSize: '1.35rem', color: '#fcd34d', fontWeight: 700 }}>
+              <div style={{ textAlign: 'center', padding: '1rem 0' }}>
+                <div style={{ marginBottom: '0.75rem', display: 'flex', justifyContent: 'center' }}>
+                  <HandHeart size={48} color="#800000" />
+                </div>
+                <h4 style={{ fontSize: '1.25rem', color: '#800000', fontWeight: 700 }}>
                   Request Received &amp; Standing in Prayer!
                 </h4>
-                <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: '0.92rem', marginTop: '0.5rem', lineHeight: 1.6 }}>
+                <p style={{ color: '#475569', fontSize: '0.9rem', marginTop: '0.5rem', lineHeight: 1.5 }}>
                   Your prayer petition has been routed to our church pastoral ministry and intercessors for {activeModalZone.zoneName}.
                 </p>
-                <div style={{ marginTop: '1.5rem', display: 'inline-block', padding: '0.4rem 1rem', background: 'rgba(255,255,255,0.08)', borderRadius: '2rem', fontSize: '0.825rem', color: '#fcd34d' }}>
-                  ✓ Routed to Church Pastoral Email &amp; Weekly Prayer List
+                <div style={{ marginTop: '1.25rem', display: 'inline-block', padding: '0.4rem 1rem', background: '#fef2f2', borderRadius: '2rem', fontSize: '0.8rem', color: '#991b1b' }}>
+                  ✓ Routed to Church Pastoral Email
                 </div>
               </div>
             ) : (
               <form onSubmit={handlePrayerSubmit} noValidate>
                 {formError && (
                   <div className={styles.formErrorAlert}>
-                    <span>⚠️</span>
+                    <X size={16} color="#991b1b" style={{ marginRight: '0.25rem' }} />
                     <span>{formError}</span>
                   </div>
                 )}
 
-                {/* Name */}
                 <div className={styles.formGroup}>
                   <label className={styles.formLabel}>Your Full Name *</label>
                   <input
@@ -551,7 +563,6 @@ export default function PrayerZonesClient() {
                   />
                 </div>
 
-                {/* Email & Phone in 2-col row */}
                 <div className={styles.formRow}>
                   <div className={styles.formGroup}>
                     <label className={styles.formLabel}>Email Address</label>
@@ -568,7 +579,7 @@ export default function PrayerZonesClient() {
                   </div>
 
                   <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Phone / WhatsApp Number</label>
+                    <label className={styles.formLabel}>Phone / WhatsApp</label>
                     <input
                       type="tel"
                       className={styles.formInput}
@@ -582,7 +593,6 @@ export default function PrayerZonesClient() {
                   </div>
                 </div>
 
-                {/* Category & Locality in 2-col row */}
                 <div className={styles.formRow}>
                   <div className={styles.formGroup}>
                     <label className={styles.formLabel}>Prayer Category *</label>
@@ -591,9 +601,7 @@ export default function PrayerZonesClient() {
                       value={prayerFormData.category}
                       onChange={(e) => setPrayerFormData({ ...prayerFormData, category: e.target.value })}
                     >
-                      <option value={`${activeModalZone.zoneName} (Zone #${activeModalZone.id})`}>
-                        {activeModalZone.zoneName} (Zone #{activeModalZone.id})
-                      </option>
+                      <option value="">Select category</option>
                       <option value="Health & Healing">Health &amp; Healing</option>
                       <option value="Family & Marriage Guidance">Family &amp; Marriage Guidance</option>
                       <option value="Spiritual Growth & Dedication">Spiritual Growth &amp; Dedication</option>
@@ -601,11 +609,26 @@ export default function PrayerZonesClient() {
                       <option value="Financial & Employment Needs">Financial &amp; Employment Needs</option>
                       <option value="Thanksgiving & Testimony">Thanksgiving &amp; Praise</option>
                       <option value="General Pastoral Intercession">General Pastoral Intercession</option>
+                      <option value="Other">Other</option>
                     </select>
+                    {prayerFormData.category === 'Other' && (
+                      <div style={{ marginTop: '0.85rem' }}>
+                        <input
+                          type="text"
+                          className={styles.formInput}
+                          placeholder="Please specify category"
+                          value={prayerFormData.otherCategory}
+                          onChange={(e) => {
+                            setPrayerFormData({ ...prayerFormData, otherCategory: e.target.value })
+                            if (formError) setFormError('')
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
 
                   <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Locality / Area (Optional)</label>
+                    <label className={styles.formLabel}>Locality / Area</label>
                     <input
                       type="text"
                       className={styles.formInput}
@@ -616,11 +639,10 @@ export default function PrayerZonesClient() {
                   </div>
                 </div>
 
-                {/* Prayer Request details */}
                 <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>Prayer Request / Intercession Need *</label>
+                  <label className={styles.formLabel}>Prayer Request / Need *</label>
                   <textarea
-                    rows={4}
+                    rows={3}
                     required
                     className={styles.formTextarea}
                     placeholder="Share your personal prayer request or locality intercession need..."
@@ -632,30 +654,39 @@ export default function PrayerZonesClient() {
                   />
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className={styles.formSubmitBtn}
+                <span 
+                  title={!isFormComplete && !isSubmitting ? "Fill out all fields to send prayer request" : ""}
+                  style={{ 
+                    cursor: (!isFormComplete && !isSubmitting) ? 'not-allowed' : 'default', 
+                    width: '100%', 
+                    display: 'block' 
+                  }}
                 >
-                  {isSubmitting ? (
-                    <>
-                      <span className={styles.spinner} />
-                      Submitting to Intercessory Ministry...
-                    </>
-                  ) : (
-                    <>Send Prayer Request</>
-                  )}
-                </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting || !isFormComplete}
+                    className={styles.formSubmitBtn}
+                    style={{ pointerEvents: (!isFormComplete && !isSubmitting) ? 'none' : 'auto' }}
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <span className={styles.spinner} />
+                        Submitting...
+                      </>
+                    ) : (
+                      <>Send Prayer Request</>
+                    )}
+                  </button>
+                </span>
               </form>
             )}
           </div>
-        </div>
+        </div>, document.body
       )}
 
-      {/* ── Toast Notification ── */}
       {toastMessage && (
         <div className={styles.toastNotification}>
-          <span>✨</span>
+          <Sparkles size={16} />
           <span>{toastMessage}</span>
         </div>
       )}

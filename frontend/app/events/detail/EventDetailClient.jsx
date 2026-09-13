@@ -201,18 +201,7 @@ export default function EventDetailClient() {
                 <span>{copiedShare ? 'Link Copied!' : 'Share'}</span>
               </button>
 
-              {/* Google Drive Link CTA */}
-              {event.folderUrl && (
-                <a
-                  href={event.folderUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.driveButton}
-                >
-                  <ExternalLink size={15} />
-                  <span>Open Drive Folder</span>
-                </a>
-              )}
+              {/* Google Drive Link CTA removed */}
             </div>
           </div>
         </div>
@@ -263,17 +252,7 @@ export default function EventDetailClient() {
                 </p>
               </div>
 
-              {event.folderUrl && (
-                <a
-                  href={event.folderUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.driveButton}
-                >
-                  <ExternalLink size={14} />
-                  <span>View All on Drive</span>
-                </a>
-              )}
+              {/* View All on Drive removed */}
             </div>
 
             {/* Responsive 20-Photo Grid */}

@@ -135,8 +135,20 @@ if ($method === 'POST') {
         // Helper function for Google Auth
         if (!function_exists('getGoogleAccessToken')) {
             function getGoogleAccessToken($credentialsPath) {
-                if (!file_exists($credentialsPath)) return null;
-                $creds = json_decode(file_get_contents($credentialsPath), true);
+                $creds = null;
+                $envEmail = $_ENV['GOOGLE_SERVICE_ACCOUNT_EMAIL'] ?? null;
+                $envKey = $_ENV['GOOGLE_PRIVATE_KEY'] ?? null;
+                
+                if ($envEmail && $envKey) {
+                    $creds = [
+                        'client_email' => $envEmail,
+                        'private_key' => str_replace('\n', "\n", $envKey),
+                        'token_uri' => 'https://oauth2.googleapis.com/token'
+                    ];
+                } elseif (file_exists($credentialsPath)) {
+                    $creds = json_decode(file_get_contents($credentialsPath), true);
+                }
+                
                 if (!$creds) return null;
             
                 $header = json_encode(['alg' => 'RS256', 'typ' => 'JWT']);
@@ -199,24 +211,33 @@ if ($method === 'POST') {
                         ]);
 
                         $boundary = "-------314159265358979323846";
-                        $body = "--$boundary
+                        $body = "--$boundary
+
 "
-                              . "Content-Type: application/json; charset=UTF-8
-
+                              . "Content-Type: application/json; charset=UTF-8
+
+
+
 "
-                              . "$metadata
+                              . "$metadata
+
 "
-                              . "--$boundary
+                              . "--$boundary
+
 "
-                              . "Content-Type: $mimeType
-
+                              . "Content-Type: $mimeType
+
+
+
 "
-                              . file_get_contents($tmpName) . "
+                              . file_get_contents($tmpName) . "
+
 "
                               . "--$boundary--";
 
                         $ch = curl_init();
-                        curl_setopt($ch, CURLOPT_URL, 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink,webContentLink');
+                        $url = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webContentLink,webViewLink';
+                        curl_setopt($ch, CURLOPT_URL, $url);
                         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
                         curl_setopt($ch, CURLOPT_POST, true);
                         curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
@@ -232,8 +253,9 @@ if ($method === 'POST') {
 
                         if ($httpCode === 200) {
                             $driveData = json_decode($res, true);
-                            if (!empty($driveData['webContentLink'])) {
-                                $imagesUrls[] = $driveData['webContentLink'];
+                            if (!empty($driveData['id'])) {
+                                // Dynamically construct public URL to bypass API omitted fields
+                                $imagesUrls[] = 'https://drive.google.com/uc?export=view&id=' . $driveData['id'];
                                 $uploadSuccess = true;
                             }
                         }
@@ -273,10 +295,10 @@ if ($method === 'POST') {
             ':description' => $description,
             ':word_count' => $words,
             ':folder_url' => $folderUrl,
-            ':folder_id' => $folderId,
+            ':folder_id' => $folderId ?: '',
             ':images_json' => json_encode($imagesUrls),
-            ':cover_image' => $coverImage,
-            ':event_date' => $eventDate,
+            ':cover_image' => $coverImage ?: '',
+            ':event_date' => $eventDate,    
             ':location' => $location
         ]);
 

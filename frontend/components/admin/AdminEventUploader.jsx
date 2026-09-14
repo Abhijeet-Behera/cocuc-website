@@ -70,6 +70,12 @@ export default function AdminEventUploader({
   // Form Submission State
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [toast, setToast] = useState(null);
+  
+  const showToastMessage = useCallback((type, message) => {
+    setToast({ type, message });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => setToast(null), 5000);
+  }, []);
 
   // Events List for Manage Tab
   const [eventsList, setEventsList] = useState([]);
@@ -118,11 +124,11 @@ export default function AdminEventUploader({
   // Upload staged images to Google Drive via backend
   const handleUploadImages = useCallback(async () => {
     if (stagedImages.length === 0) {
-      setToast({ type: 'error', message: 'No images staged. Please select images first.' });
+      showToastMessage('error', 'No images staged. Please select images first.');
       return;
     }
     if (!category) {
-      setToast({ type: 'error', message: 'Please select a Domain / Wing before uploading images.' });
+      showToastMessage('error', 'Please select a Domain / Wing before uploading images.');
       return;
     }
 
@@ -155,20 +161,14 @@ export default function AdminEventUploader({
       if (data.success && Array.isArray(data.urls)) {
         setUploadedImageUrls(data.urls);
         setUploadStatus('uploaded');
-        setToast({
-          type: 'success',
-          message: `${data.urls.length} image(s) uploaded to Google Drive successfully!`,
-        });
+        showToastMessage('success', `${data.urls.length} image(s) uploaded to Google Drive successfully!`);
       } else {
         throw new Error(data.error || 'Upload failed with no URLs returned.');
       }
     } catch (err) {
       console.warn('[AdminEventUploader] Image upload error:', err);
       setUploadStatus('error');
-      setToast({
-        type: 'error',
-        message: `Image upload failed: ${err.message}. You can still submit the event — images will be attached directly.`,
-      });
+      showToastMessage('error', `Image upload failed: ${err.message}. You can still submit the event — images will be attached directly.`);
     } finally {
       setIsUploadingImages(false);
     }
@@ -194,7 +194,7 @@ export default function AdminEventUploader({
     const fileArray = Array.from(incomingFiles).filter((f) => f.type.startsWith('image/'));
 
     if (fileArray.length === 0) {
-      setToast({ type: 'error', message: 'Please select valid image files (JPEG, PNG, WEBP, etc.).' });
+      showToastMessage('error', 'Please select valid image files (JPEG, PNG, WEBP, etc.).');
       return;
     }
 
@@ -202,17 +202,14 @@ export default function AdminEventUploader({
     const availableSlots = 20 - currentCount;
 
     if (availableSlots <= 0) {
-      setToast({ type: 'error', message: 'Maximum limit of 20 images reached' });
+      showToastMessage('error', 'Maximum limit of 20 images reached');
       return;
     }
 
     let filesToAdd = fileArray;
     if (fileArray.length > availableSlots) {
       filesToAdd = fileArray.slice(0, availableSlots);
-      setToast({
-        type: 'error',
-        message: `Maximum limit of 20 images reached. Only added ${availableSlots} image(s).`,
-      });
+      showToastMessage('error', `Maximum limit of 20 images reached. Only added ${availableSlots} image(s).`);
     } else {
       setToast(null);
     }
@@ -297,15 +294,12 @@ export default function AdminEventUploader({
     e.preventDefault();
 
     if (!title.trim() || !eventDate || !category || !description.trim()) {
-      setToast({ type: 'error', message: 'Please fill all required fields.' });
+      showToastMessage('error', 'Please fill all required fields.');
       return;
     }
 
     if (isOverWordLimit) {
-      setToast({
-        type: 'error',
-        message: `Description exceeds the 1000-word limit. Please shorten your text.`,
-      });
+      showToastMessage('error', 'Description exceeds the 1000-word limit. Please shorten your text.');
       return;
     }
 
@@ -353,24 +347,18 @@ export default function AdminEventUploader({
       const result = await res.json();
 
       if (res.ok && result.success) {
-        setToast({
-          type: 'success',
-          message: `Event "${title.trim()}" published & saved under ${domainName} successfully!`,
-        });
+        showToastMessage('success', `Event "${title.trim()}" published & saved under ${domainName} successfully!`);
         handleReset();
         fetchEvents();
         if (onEventCreated && result.data) {
           onEventCreated(result.data);
         }
       } else {
-        setToast({
-          type: 'error',
-          message: result.error || 'Failed to add event.',
-        });
+        showToastMessage('error', result.error || 'Failed to add event.');
       }
     } catch (err) {
       console.error('[AdminEventUploader] Submit error:', err);
-      setToast({ type: 'error', message: 'Network error while submitting event.' });
+      showToastMessage('error', 'Network error while submitting event.');
     } finally {
       setIsSubmitting(false);
     }
@@ -387,16 +375,16 @@ export default function AdminEventUploader({
       });
       const data = await res.json();
       if (data.success) {
-        setToast({ type: 'success', message: `Event "${eventTitle}" deleted successfully.` });
+        showToastMessage('success', `Event "${eventTitle}" deleted successfully.`);
         setEventsList((prev) => prev.filter((e) => e.id !== id));
         if (onEventDeleted) {
           onEventDeleted(id);
         }
       } else {
-        setToast({ type: 'error', message: data.error || 'Failed to delete event.' });
+        showToastMessage('error', data.error || 'Failed to delete event.');
       }
     } catch (err) {
-      setToast({ type: 'error', message: 'Network error deleting event.' });
+      showToastMessage('error', 'Network error deleting event.');
     }
   };
 

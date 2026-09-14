@@ -140,12 +140,15 @@ export default function SecretaryAnnouncements() {
   useEffect(() => {
     if (activeModal || activeDetailItem || activePdfViewer) {
       document.body.style.overflow = 'hidden'
+      document.documentElement.style.overflow = 'hidden'
     } else {
       document.body.style.overflow = ''
+      document.documentElement.style.overflow = ''
     }
 
     return () => {
       document.body.style.overflow = ''
+      document.documentElement.style.overflow = ''
     }
   }, [activeModal, activeDetailItem, activePdfViewer])
 
@@ -193,12 +196,10 @@ export default function SecretaryAnnouncements() {
 
     if (activeModal || activeDetailItem) {
       window.addEventListener('keydown', handleKeyDown)
-      document.body.style.overflow = 'hidden'
     }
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown)
-      document.body.style.overflow = ''
     }
   }, [activeModal, activeDetailItem])
 
@@ -469,17 +470,7 @@ export default function SecretaryAnnouncements() {
     ))
   }
 
-  // Lock body scroll when any modal is open
-  useEffect(() => {
-    if (activeModal || activeDetailItem || activePdfViewer) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = ''
-    }
-    return () => {
-      document.body.style.overflow = ''
-    }
-  }, [activeModal, activeDetailItem, activePdfViewer])
+  // (Duplicate scroll lock hook removed here to prevent race conditions)
 
   if (loading) {
     return (

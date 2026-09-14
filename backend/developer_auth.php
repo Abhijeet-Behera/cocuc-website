@@ -90,8 +90,49 @@ if ($action === 'verify_credentials') {
         $mail->addAddress($email);
 
         $mail->isHTML(true);
-        $mail->Subject = 'Your Developer Login OTP';
-        $mail->Body    = "Your OTP for developer access is: <strong>{$otp}</strong>. It expires in 5 minutes.";
+        $mail->Subject = 'Developer Access OTP - Church of Christ';
+        
+        $year = date('Y');
+        $mail->Body = <<<HTML
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f4f4f5; margin: 0; padding: 20px;">
+    <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+        <div style="background-color: #991b1b; color: #ffffff; padding: 24px; text-align: center;">
+            <h1 style="margin: 0; font-size: 24px; letter-spacing: 1px;">Church of Christ</h1>
+        </div>
+        <div style="padding: 40px 30px; text-align: center; color: #333333;">
+            <h2 style="margin-top: 0; color: #1e293b;">Developer Authentication</h2>
+            <p style="font-size: 16px; line-height: 1.6; margin-bottom: 24px; color: #475569;">
+                A request was made to access the developer portal. Please copy the following One-Time Password (OTP) to securely log in. It is valid for the next <strong>5 minutes</strong>.
+            </p>
+            <div style="background-color: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 8px; padding: 20px; margin: 0 auto 20px auto; max-width: 300px;">
+                <p style="font-family: 'Courier New', Courier, monospace; font-size: 40px; font-weight: bold; color: #991b1b; letter-spacing: 8px; margin: 0; user-select: all;">{$otp}</p>
+            </div>
+            
+            <div style="margin-bottom: 30px;">
+                <a href="#copy" onclick="navigator.clipboard.writeText('{$otp}'); document.getElementById('copy-msg').style.display='inline-block'; return false;" style="display: inline-block; background-color: #991b1b; color: #ffffff; text-decoration: none; padding: 10px 24px; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; vertical-align: middle;">
+                    Copy OTP
+                </a>
+                <span id="copy-msg" style="display: none; color: #15803d; font-weight: bold; font-size: 14px; margin-left: 12px; vertical-align: middle;">
+                    ✓ OTP Copied!
+                </span>
+            </div>
+
+            <p style="font-size: 14px; color: #64748b; margin-bottom: 0;">
+                If you did not request this OTP, you can safely ignore this email.
+            </p>
+        </div>
+        <div style="background-color: #f8fafc; padding: 20px; text-align: center; color: #94a3b8; font-size: 12px; border-top: 1px solid #e2e8f0;">
+            <p style="margin: 0;">&copy; {$year} Church of Christ, Union Church Bhubaneswar. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>
+HTML;
 
         $mail->send();
         echo json_encode(["message" => "OTP sent successfully."]);

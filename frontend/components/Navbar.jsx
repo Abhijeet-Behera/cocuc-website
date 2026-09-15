@@ -91,6 +91,8 @@ export default function Navbar() {
     } else {
       document.body.style.overflow = '';
     }
+    // Signal chatbot to hide/show FAB
+    window.dispatchEvent(new CustomEvent('mobilemenu', { detail: { open: mobileMenuOpen } }));
     return () => {
       document.body.style.overflow = '';
     }

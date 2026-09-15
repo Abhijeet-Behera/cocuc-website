@@ -55,6 +55,7 @@ export default function ChatBotWidget() {
   const [isLoading, setIsLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [isFooterVisible, setIsFooterVisible] = useState(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -71,6 +72,28 @@ export default function ChatBotWidget() {
       return () => observer.disconnect();
     }
   }, []);
+
+  // ── Listen for mobile nav open/close ─────────────────────
+  useEffect(() => {
+    const handler = (e) => {
+      setIsMobileNavOpen(e.detail.open);
+      // Also close chat if nav opens
+      if (e.detail.open) setIsOpen(false);
+    };
+    window.addEventListener('mobilemenu', handler);
+    return () => window.removeEventListener('mobilemenu', handler);
+  }, []);
+
+  // ── Body scroll lock on mobile when chat is open ──────────
+  useEffect(() => {
+    const isMobile = window.innerWidth <= 768;
+    if (isMobile && isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => { document.body.style.overflow = ''; };
+  }, [isOpen]);
 
   // ── Auto scroll ───────────────────────────────────────────
   useEffect(() => {
@@ -250,7 +273,7 @@ export default function ChatBotWidget() {
           position: fixed;
           bottom: 30px;
           right: 30px;
-          z-index: 99;
+          z-index: 2000002;
           font-family: system-ui, -apple-system, sans-serif;
           transition: opacity 0.3s ease, visibility 0.3s ease;
           display: flex;
@@ -300,6 +323,7 @@ export default function ChatBotWidget() {
           transform: scale(0);
           opacity: 0;
           pointer-events: none;
+          z-index: 2000001;
         }
         .ezer-bot-window.is-open {
           transform: scale(1);
@@ -347,6 +371,7 @@ export default function ChatBotWidget() {
           display: flex;
           flex-direction: column;
           gap: 14px;
+          overscroll-behavior: contain;
         }
         .ezer-bot-messages::-webkit-scrollbar { width: 4px; }
         .ezer-bot-messages::-webkit-scrollbar-track { background: transparent; }
@@ -563,24 +588,110 @@ export default function ChatBotWidget() {
           border-radius: 50px;
         }
 
+        /* Mobile scrim backdrop */
+        .ezer-mobile-scrim {
+          display: none;
+        }
+
         @media (max-width: 768px) {
-          .ezer-bot-wrapper { bottom: 16px; right: 16px; }
+          .ezer-bot-wrapper {
+            bottom: 16px;
+            right: 16px;
+          }
+
+          /* Mobile scrim - shown when chat is open */
+          .ezer-mobile-scrim {
+            display: block;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+          }
+          .ezer-mobile-scrim.is-open {
+            opacity: 1;
+            pointer-events: all;
+          }
+
+          /* Chat window — floating panel with padding on all sides */
           .ezer-bot-window {
             position: fixed;
-            bottom: 0; right: 0; left: 0;
-            width: 100vw;
-            height: 85dvh;
-            max-height: 85dvh;
-            border-radius: 24px 24px 0 0;
-            box-shadow: 0 -10px 40px rgba(0,0,0,0.25);
+            bottom: 80px;
+            left: 20px;
+            right: 20px;
+            top: auto;
+            width: auto;
+            max-width: calc(100vw - 40px);
+            height: 78dvh;
+            max-height: 78dvh;
+            border-radius: 20px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.28), 0 0 0 1px rgba(0,0,0,0.06);
+            z-index: 2000001;
+            transform-origin: bottom center;
+            transform: translateY(calc(100% + 16px));
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
           }
-          .ezer-bot-btn { width: 56px; height: 56px; }
+          .ezer-bot-window.is-open {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: all;
+          }
+
+          /* FAB button - smaller on mobile */
+          .ezer-bot-btn {
+            width: 54px;
+            height: 54px;
+            z-index: 9997;
+            position: relative;
+          }
+
+          /* Safe area padding for input on iOS */
+          .ezer-bot-input-area {
+            padding-bottom: max(10px, env(safe-area-inset-bottom, 10px));
+          }
+
+          .suggestion-chip {
+            padding: 6px 13px;
+            font-size: 12.5px;
+          }
+
+          .msg-bubble {
+            font-size: 14px;
+          }
+        }
+
+        /* Extra small phones */
+        @media (max-width: 375px) {
+          .ezer-bot-window {
+            bottom: 76px;
+            left: 14px;
+            right: 14px;
+            max-width: calc(100vw - 28px);
+            height: 78dvh;
+            max-height: 78dvh;
+          }
+          .ezer-bot-btn {
+            width: 50px;
+            height: 50px;
+          }
         }
       `}</style>
 
       {mounted && typeof window !== 'undefined'
         ? createPortal(
-          <div className={`ezer-bot-wrapper ${isFooterVisible ? 'hidden-footer' : ''}`}>
+          <>
+            {/* Mobile scrim backdrop — tap to close */}
+            <div
+              className={`ezer-mobile-scrim ${isOpen ? 'is-open' : ''}`}
+              onClick={() => setIsOpen(false)}
+              aria-hidden="true"
+            />
+
+            <div className={`ezer-bot-wrapper ${isFooterVisible ? 'hidden-footer' : ''} ${isMobileNavOpen ? 'hidden-footer' : ''}`}>
 
             {/* Chat Window */}
             <div className={`ezer-bot-window ${isOpen ? 'is-open' : ''}`}>
@@ -705,7 +816,8 @@ export default function ChatBotWidget() {
               <BotIcon size="100%" />
             </button>
 
-          </div>,
+            </div>
+          </>,
           document.body
         )
         : null}

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
@@ -18,8 +18,11 @@ import {
   ArrowRight,
   Layers,
   LayoutGrid,
+  Route,
+  ChevronDown,
 } from 'lucide-react';
 import { DEFAULT_WINGS } from '../../types/events';
+import MemoryLaneTimeline from './MemoryLaneTimeline';
 import styles from './BusTopologyView.module.css';
 
 const ICON_MAP = {
@@ -42,11 +45,13 @@ export default function BusTopologyView({
 }) {
   const router = useRouter();
   const [viewMode, setViewMode] = useState('topology');
-  const [activeWingId, setActiveWingId] = useState(
-    selectedWingId || wings[0]?.id || 'general-church'
-  );
+  const [selectedYear, setSelectedYear] = useState('all');
+  const [activeWingId, setActiveWingId] = useState(selectedWingId || 'all');
   const scrollRef = useRef(null);
   const [isMobile, setIsMobile] = useState(false);
+
+  // Standard state synchronization
+  const currentView = viewMode;
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth <= 768);
@@ -55,8 +60,67 @@ export default function BusTopologyView({
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Force grid view on mobile
-  const effectiveViewMode = isMobile ? 'grid' : viewMode;
+  // For mobile: if in topology, default to grid for comfortable reading, but allow memory-lane & grid freely
+  const effectiveViewMode = isMobile && viewMode === 'topology' ? 'grid' : viewMode;
+
+  // -------------------------------------------------------------
+  // Data Pipeline: Extract available years from events dataset
+  // -------------------------------------------------------------
+  const availableYears = useMemo(() => {
+    const yearsSet = new Set();
+    (events || []).forEach((e) => {
+      const rawDate = e.eventDate || e.createdAt;
+      if (rawDate) {
+        const y = new Date(rawDate).getFullYear();
+        if (!isNaN(y) && y > 1990 && y < 2100) {
+          yearsSet.add(y.toString());
+        }
+      }
+      if (e.year) {
+        yearsSet.add(e.year.toString());
+      }
+    });
+    if (yearsSet.size === 0) {
+      ['2026', '2025', '2024', '2023'].forEach((y) => yearsSet.add(y));
+    }
+    return Array.from(yearsSet).sort((a, b) => Number(b) - Number(a));
+  }, [events]);
+
+  // -------------------------------------------------------------
+  // Data Pipeline: Sort & Filter Utility Function
+  // - Filter by selectedYear
+  // - Filter by activeWing
+  // - Strict chronological sort: latest/most recent uploaded first
+  // -------------------------------------------------------------
+  const filteredEvents = useMemo(() => {
+    return (events || [])
+      .filter((e) => {
+        if (selectedYear === 'all') return true;
+        const eventYear = e.year
+          ? e.year.toString()
+          : e.eventDate
+          ? new Date(e.eventDate).getFullYear().toString()
+          : e.createdAt
+          ? new Date(e.createdAt).getFullYear().toString()
+          : '';
+        return eventYear === selectedYear;
+      })
+      .filter((e) => {
+        if (activeWingId === 'all') return true;
+        const eWing = (e.wingId || '').toLowerCase();
+        const target = activeWingId.toLowerCase();
+        return (
+          eWing === target ||
+          (target === 'womens-fellowship' && eWing === 'mahila-samiti') ||
+          (target === 'mahila-samiti' && eWing === 'womens-fellowship')
+        );
+      })
+      .sort((a, b) => {
+        const timeB = new Date(b.createdAt || b.eventDate || 0).getTime();
+        const timeA = new Date(a.createdAt || a.eventDate || 0).getTime();
+        return timeB - timeA; // Strictly latest first (top-left start)
+      });
+  }, [events, selectedYear, activeWingId]);
 
   // Smooth Pan Controls
   const panBy = (offset) => {
@@ -65,7 +129,7 @@ export default function BusTopologyView({
     }
   };
 
-  // Jump to specific Wing
+  // Jump to specific Wing in Bus Topology
   const jumpToWing = (wing) => {
     setActiveWingId(wing.id);
     if (scrollRef.current) {
@@ -86,10 +150,18 @@ export default function BusTopologyView({
     }
   };
 
-  // Get events mapped to a specific wing
+  // Get events mapped to a specific wing (from filteredEvents)
   const getWingEvents = (wingId) => {
-    return events.filter((e) => e.wingId?.toLowerCase() === wingId.toLowerCase());
+    return filteredEvents.filter(
+      (e) => (e.wingId || '').toLowerCase() === wingId.toLowerCase()
+    );
   };
+
+  // Visible wings for Grid view
+  const visibleWings =
+    activeWingId === 'all'
+      ? wings
+      : wings.filter((w) => w.id === activeWingId || w.slug === activeWingId);
 
   return (
     <section className={styles.topologySection} id="events-topology">
@@ -104,19 +176,20 @@ export default function BusTopologyView({
         >
           <h2 className={styles.sectionTitle}>Explore Church Wings &amp; Events</h2>
           <p className={styles.sectionSubtitle}>
-            Click any ministry wing to open its dedicated page, view programmes, and explore full Google Drive photo galleries.
+            Journey through our vibrant ministries and gatherings. Select between Wing View, Grid View, or the winding Memory Lane timeline.
           </p>
         </motion.div>
       </div>
 
-      {/* Controls Bar - Hidden on mobile */}
-      {!isMobile && (
-        <div className={styles.controlsBar}>
+      {/* Controls Bar: View Switcher & Year Filter */}
+      <div className={styles.controlsBar}>
+        <div className={styles.controlsLeft}>
+          {/* View Switcher: Wing View, Grid View, Memory Lane View */}
           <div className={styles.viewModeToggle}>
             <button
               className={`${styles.toggleBtn} ${effectiveViewMode === 'topology' ? styles.active : ''}`}
               onClick={() => setViewMode('topology')}
-              title="Interactive Wing View"
+              title="Interactive Horizontal Wing View"
             >
               <Layers size={16} />
               <span>Wing View</span>
@@ -129,12 +202,52 @@ export default function BusTopologyView({
               <LayoutGrid size={16} />
               <span>Grid View</span>
             </button>
+            <button
+              className={`${styles.toggleBtn} ${effectiveViewMode === 'memory-lane' ? styles.active : ''}`}
+              onClick={() => setViewMode('memory-lane')}
+              title="Serpentine Chronological Memory Lane"
+            >
+              <Route size={16} />
+              <span>Memory Lane View</span>
+            </button>
           </div>
         </div>
-      )}
+
+        {/* Persistent Year Filter Control */}
+        <div className={styles.yearFilterWrapper}>
+          <div className={styles.yearFilterLabel}>
+            <Calendar size={14} />
+            <span>Year:</span>
+          </div>
+          <div className={styles.yearSelectContainer}>
+            <select
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(e.target.value)}
+              className={styles.yearSelect}
+              aria-label="Filter events by year"
+            >
+              <option value="all">All Years</option>
+              {availableYears.map((yr) => (
+                <option key={yr} value={yr}>
+                  {yr}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={14} className={styles.yearSelectIcon} />
+          </div>
+        </div>
+      </div>
 
       {/* Quick Wing Navigation Bar */}
       <div className={styles.wingQuickNav}>
+        <button
+          className={`${styles.wingPill} ${activeWingId === 'all' ? styles.activePill : ''}`}
+          onClick={() => setActiveWingId('all')}
+        >
+          <Globe size={14} />
+          <span>All Wings</span>
+        </button>
+
         {wings.map((wing) => {
           const isActive = wing.id === activeWingId;
           const IconComponent = ICON_MAP[wing.icon] || Sparkles;
@@ -144,8 +257,12 @@ export default function BusTopologyView({
               key={wing.id}
               className={`${styles.wingPill} ${isActive ? styles.activePill : ''}`}
               onClick={() => {
-                jumpToWing(wing);
-                handleWingClick(wing);
+                if (effectiveViewMode === 'topology') {
+                  jumpToWing(wing);
+                  handleWingClick(wing);
+                } else {
+                  setActiveWingId(wing.id);
+                }
               }}
             >
               <IconComponent size={14} />
@@ -308,7 +425,7 @@ export default function BusTopologyView({
       {/* ========================================================= */}
       {effectiveViewMode === 'grid' && (
         <div className={styles.gridContainer}>
-          {wings.map((wing, index) => {
+          {visibleWings.map((wing, index) => {
             const wingEvents = getWingEvents(wing.id);
             const IconComponent = ICON_MAP[wing.icon] || Sparkles;
 
@@ -330,6 +447,22 @@ export default function BusTopologyView({
           })}
         </div>
       )}
+
+      {/* ========================================================= */}
+      {/* 3. MEMORY LANE VIEW (Winding / Serpentine Timeline)       */}
+      {/* ========================================================= */}
+      {effectiveViewMode === 'memory-lane' && (
+        <MemoryLaneTimeline
+          events={filteredEvents}
+          wings={wings}
+          selectedYear={selectedYear}
+          activeWing={activeWingId}
+          onResetFilters={() => {
+            setSelectedYear('all');
+            setActiveWingId('all');
+          }}
+        />
+      )}
     </section>
   );
 }
@@ -338,7 +471,7 @@ export default function BusTopologyView({
 // Subcomponent: Individual Wing Card Item
 // -------------------------------------------------------------
 function WingCardItem({ wing, events, onClick, IconComponent }) {
-  const latestImages = events.flatMap((e) => e.images || []).slice(0, 3);
+  const eventCount = events.length;
 
   return (
     <div
@@ -351,7 +484,7 @@ function WingCardItem({ wing, events, onClick, IconComponent }) {
 
       <div className={styles.cardHeader}>
         <div className={styles.iconCircle}>
-          <IconComponent size={22} />
+          <IconComponent size={18} />
         </div>
         {wing.badge && <span className={styles.badgePill}>{wing.badge}</span>}
       </div>
@@ -359,31 +492,12 @@ function WingCardItem({ wing, events, onClick, IconComponent }) {
       <h3 className={styles.wingName}>{wing.name}</h3>
       <p className={styles.wingTagline}>{wing.tagline}</p>
 
-      {/* Meta row */}
-      <div className={styles.cardMeta}>
-        <div style={{ fontSize: '0.78rem', color: '#666666', fontWeight: 600 }}>
-          {wing.name} Events
-        </div>
-        {latestImages.length > 0 && (
-          <div className={styles.thumbnailStack}>
-            {latestImages.map((imgUrl, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                key={i}
-                src={imgUrl}
-                alt="Event preview"
-                className={styles.stackImg}
-                loading="lazy"
-              />
-            ))}
-          </div>
-        )}
-      </div>
-
       {/* Footer action */}
       <div className={styles.viewActionRow}>
-        <span>View Wing &amp; Drive Gallery</span>
-        <ArrowRight size={15} className={styles.arrowIcon} />
+        <span className={styles.eventCountChip}>
+          {eventCount > 0 ? `${eventCount} event${eventCount === 1 ? '' : 's'}` : 'Explore'}
+        </span>
+        <ArrowRight size={14} className={styles.arrowIcon} />
       </div>
     </div>
   );

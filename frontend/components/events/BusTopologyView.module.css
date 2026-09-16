@@ -87,14 +87,21 @@
 .controlsBar {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: 1rem;
+  justify-content: space-between;
+  gap: 1.25rem;
   flex-wrap: wrap;
   max-width: 1200px;
   margin: 0 auto 1.5rem auto;
   padding: 0 2rem;
   position: relative;
   z-index: 5;
+}
+
+.controlsLeft {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 
 .viewModeToggle {
@@ -110,7 +117,7 @@
 .toggleBtn {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
   padding: 0.45rem 1.1rem;
   border-radius: 50px;
   font-size: 0.85rem;
@@ -121,12 +128,103 @@
   transition: all 0.25s ease;
   cursor: pointer;
   border: none;
+  white-space: nowrap;
 }
 
 .toggleBtn.active {
   background: #800000;
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(128, 0, 0, 0.2);
+}
+
+/* ── Year Filter Control ── */
+.yearFilterWrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: #fdfdfd;
+  padding: 0.3rem 0.5rem 0.3rem 0.9rem;
+  border-radius: 50px;
+  border: 1px solid rgba(128, 0, 0, 0.12);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.yearFilterLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #800000;
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.yearSelectContainer {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.yearSelect {
+  appearance: none;
+  -webkit-appearance: none;
+  background: rgba(128, 0, 0, 0.06);
+  border: 1px solid rgba(128, 0, 0, 0.15);
+  border-radius: 30px;
+  padding: 0.35rem 2rem 0.35rem 0.85rem;
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #800000;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.yearSelect:hover, .yearSelect:focus {
+  border-color: #800000;
+  background: rgba(128, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(128, 0, 0, 0.12);
+}
+
+.yearSelectIcon {
+  position: absolute;
+  right: 0.65rem;
+  pointer-events: none;
+  color: #800000;
+}
+
+.yearPills {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.yearPillChip {
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.3rem 0.75rem;
+  border-radius: 30px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #555555;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.yearPillChip:hover {
+  color: #800000;
+  background: rgba(128, 0, 0, 0.05);
+}
+
+.yearPillChip.activeYearPill {
+  background: #800000;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(128, 0, 0, 0.2);
 }
 
 /* ── Wing Quick Navigation Pills ── */
@@ -244,7 +342,7 @@
 
 /* Fixed, uniform card slot size */
 .nodeSlot {
-  width: 230px;
+  width: 240px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -390,12 +488,12 @@
 /* ── Wing Card — uniform height with flex column ── */
 .wingCard {
   width: 100%;
-  /* Fixed uniform height for all cards */
-  height: 260px;
+  /* Balanced card height — visible in both topology and grid */
+  height: 240px;
   background: #ffffff;
   border-radius: 14px;
-  padding: 1.25rem;
-  box-shadow: 0 4px 16px rgba(128, 0, 0, 0.07), 0 1px 4px rgba(0,0,0,0.04);
+  padding: 1.15rem 1.2rem;
+  box-shadow: 0 4px 18px rgba(128, 0, 0, 0.08), 0 1px 4px rgba(0,0,0,0.04);
   border: 1px solid rgba(128, 0, 0, 0.1);
   transition: all 0.28s cubic-bezier(0.165, 0.84, 0.44, 1);
   cursor: pointer;
@@ -425,53 +523,67 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.85rem;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
   flex-shrink: 0;
+  min-width: 0;           /* allow children to shrink below content size */
+  overflow: hidden;
 }
 
 .iconCircle {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #ffffff;
   background: linear-gradient(135deg, #800000 0%, #a31f1f 100%);
-  box-shadow: 0 4px 10px rgba(128, 0, 0, 0.22);
+  box-shadow: 0 4px 12px rgba(128, 0, 0, 0.24);
   flex-shrink: 0;
 }
 
 .badgePill {
-  font-size: 0.65rem;
+  font-size: 0.63rem;
   font-weight: 700;
   font-family: var(--font-heading, 'Outfit', sans-serif);
-  padding: 0.18rem 0.55rem;
+  padding: 0.16rem 0.5rem;
   border-radius: 30px;
   background: rgba(128, 0, 0, 0.08);
   color: #800000;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
+  letter-spacing: 0.4px;
   line-height: 1.4;
+  /* Prevent long badge text from clipping */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;        /* cap at ~130px then ellipsis */
+  flex-shrink: 1;
+  min-width: 0;
 }
 
 .wingName {
   font-family: var(--font-heading, 'Outfit', sans-serif);
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 700;
   color: #1a1a1a;
-  line-height: 1.25;
+  line-height: 1.22;
   margin-bottom: 0.3rem;
   flex-shrink: 0;
+  /* Prevent very long wing names from breaking the layout */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .wingTagline {
   font-family: var(--font-body, 'Inter', sans-serif);
   font-size: 0.8rem;
   color: #555555;
-  line-height: 1.5;
+  line-height: 1.55;
   flex: 1;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -480,46 +592,29 @@
   overflow: hidden;
 }
 
-.cardMeta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 0.75rem;
-  border-top: 1px solid rgba(128, 0, 0, 0.07);
-  margin-top: auto;
-  flex-shrink: 0;
-}
-
-.thumbnailStack {
-  display: flex;
-  align-items: center;
-}
-
-.stackImg {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #ffffff;
-  margin-left: -6px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-}
-
-.stackImg:first-child {
-  margin-left: 0;
-}
-
 /* ── View Action Footer — always maroon ── */
 .viewActionRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 0.6rem;
-  font-size: 0.8rem;
+  margin-top: 0.5rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(128, 0, 0, 0.07);
+  font-size: 0.78rem;
   font-weight: 700;
   font-family: var(--font-heading, 'Outfit', sans-serif);
   color: #800000;
   flex-shrink: 0;
+}
+
+.eventCountChip {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #800000;
+  background: rgba(128, 0, 0, 0.07);
+  padding: 0.15rem 0.55rem;
+  border-radius: 20px;
+  letter-spacing: 0.3px;
 }
 
 .arrowIcon {
@@ -569,36 +664,166 @@
 
 /* ── Grid View ── */
 .gridContainer {
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 1rem 2rem;
+  padding: 1.25rem 2rem;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  /* 4 columns on large screens */
+  grid-template-columns: repeat(4, 1fr);
   gap: 1.5rem;
 }
 
-/* In grid view, cards stretch to fill column but remain a fixed min-height */
+/* In grid view, cards stretch to fill their column */
 .gridContainer .wingCard {
   height: auto;
-  min-height: 260px;
+  min-height: 240px;
 }
 
-/* ── Responsive ── */
+/* ════════════════════════════════════════════
+   RESPONSIVE BREAKPOINTS — All Devices
+   ════════════════════════════════════════════ */
+
+/* ── Large Desktop (1280px+) — 4 columns grid ── */
+@media (min-width: 1280px) {
+  .gridContainer {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.75rem;
+    padding: 1.25rem 2.5rem;
+  }
+}
+
+/* ── Desktop / Laptop (1025px – 1279px) — 3 columns grid ── */
+@media (max-width: 1279px) and (min-width: 1025px) {
+  .gridContainer {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+  .nodeSlot { width: 230px; }
+  .wingCard { height: 240px; }
+}
+
+/* ── Small Desktop / Tablet-L (769px – 1024px) ── */
 @media (max-width: 1024px) {
   .sectionTitle { font-size: 2.4rem; }
   .nodesRow { gap: 2rem; }
-  .nodeSlot { width: 210px; }
-  .wingCard { height: 260px; }
+  .nodeSlot { width: 215px; }
+  .wingCard { height: 235px; }
+  .gridContainer {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+    padding: 1rem 1.5rem;
+  }
+  .gridContainer .wingCard {
+    min-height: 235px;
+  }
 }
 
+/* ── Tablet Portrait (640px – 768px) ── */
 @media (max-width: 768px) {
   .topologySection { padding: 2.5rem 0 3.5rem 0; }
   .sectionTitle { font-size: 2rem; }
   .sectionSubtitle { font-size: 0.93rem; }
+
+  .controlsBar {
+    padding: 0 1rem;
+    gap: 0.75rem;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .controlsLeft {
+    width: 100%;
+    justify-content: center;
+  }
+  .viewModeToggle {
+    width: 100%;
+    justify-content: center;
+    overflow-x: auto;
+  }
+  .toggleBtn {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.8rem;
+    flex: 1;
+    justify-content: center;
+  }
+  .yearFilterWrapper {
+    width: 100%;
+    justify-content: space-between;
+  }
+
   .busScrollArea { padding: 2rem 1.5rem; }
   .floatingNavControls { display: none; }
+
+  /* 2 columns on tablet */
   .gridContainer {
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    padding: 1rem;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    padding: 1rem 1rem;
   }
+  .gridContainer .wingCard {
+    min-height: 230px;
+  }
+
+  .wingCard { height: 230px; }
+  .wingName { font-size: 0.95rem; }
+  .wingTagline { font-size: 0.78rem; }
+}
+
+/* ── Large Mobile (481px – 639px) ── */
+@media (max-width: 639px) {
+  .sectionTitle { font-size: 1.75rem; }
+  .headerContainer { padding: 0 1rem; }
+
+  /* 2 columns still, but smaller gap */
+  .gridContainer {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.85rem;
+    padding: 0.75rem 0.75rem;
+  }
+  .gridContainer .wingCard {
+    min-height: 220px;
+  }
+  .wingCard { height: 220px; }
+  .iconCircle { width: 36px; height: 36px; border-radius: 9px; }
+  .wingName { font-size: 0.9rem; }
+  .wingTagline {
+    font-size: 0.74rem;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  .controlsBar { padding: 0 0.75rem; }
+  .wingQuickNav { padding: 0.5rem 0.75rem 1rem 0.75rem; }
+}
+
+/* ── Small Mobile (≤ 480px) — single column ── */
+@media (max-width: 480px) {
+  .sectionTitle { font-size: 1.55rem; }
+  .sectionSubtitle { font-size: 0.85rem; }
+
+  /* 1 column on phones */
+  .gridContainer {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+    padding: 0.75rem 0.85rem;
+  }
+  .gridContainer .wingCard {
+    height: auto;
+    min-height: 200px;
+  }
+
+  .viewModeToggle { flex-wrap: wrap; }
+  .toggleBtn {
+    padding: 0.4rem 0.65rem;
+    font-size: 0.75rem;
+  }
+  .wingQuickNav {
+    padding: 0.4rem 0.75rem 0.85rem 0.75rem;
+    gap: 0.4rem;
+  }
+  .wingPill {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.75rem;
+  }
+  .iconCircle { width: 32px; height: 32px; border-radius: 8px; }
+  .wingName { font-size: 0.88rem; }
+  .cardHeader { margin-bottom: 0.5rem; }
 }

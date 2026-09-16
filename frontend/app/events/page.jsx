@@ -3,11 +3,11 @@
 import React, { useState, useEffect } from 'react';
 import PageHeader from '../../components/PageHeader';
 import BusTopologyView from '../../components/events/BusTopologyView';
-import { DEFAULT_WINGS } from '../../types/events';
+import { DEFAULT_WINGS, DEFAULT_EVENTS } from '../../types/events';
 
 export default function EventsPage() {
   const [wings] = useState(DEFAULT_WINGS);
-  const [events, setEvents] = useState([]);
+  const [events, setEvents] = useState(DEFAULT_EVENTS);
 
   // Fetch live events from API
   useEffect(() => {

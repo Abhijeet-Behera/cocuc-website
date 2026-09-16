@@ -89,7 +89,7 @@ export const INTENTS = [
   {
     id: 'lords_supper',
     keywords: ["lord's supper", "communion", "holy communion", "eucharist", "lord supper"],
-    reply: `The Lord's Supper is observed on the 3rd Sunday of the month at the main church (English & Odia services). At the Sundarpada Worship Center, it is served on the 4th Sunday of the month. It is administered by our Pastors.`
+    reply: `The Lord's Supper is observed on the 1st Sunday of the month at the main church (English & Odia services). At the Sundarpada Worship Center, it is served on the 4th Sunday of the month. It is administered by our Pastors.`
   },
 
   // ── MORNING PRAYER ─────────────────────────────────────────
@@ -548,4 +548,29 @@ export const FALLBACK_SUGGESTIONS = [
   'YouTube / Sermons', 'Prayer Request', 'Blog', 'Testimonies'
 ];
 
-export const FALLBACK_REPLY = `I'm not sure I understood your question. Here are some things I can help with — tap one to ask:`;
+export const FALLBACK_REPLY = `I'm not sure I understood that. Here are some things I can help with — tap one to ask:`;
+
+// ─────────────────────────────────────────────────────────────
+// OFF-TOPIC DETECTOR
+// Catches math, general knowledge, and clearly non-church/
+// non-biblical questions before they reach the AI.
+// Returns true if the message is off-topic.
+// ─────────────────────────────────────────────────────────────
+export function isOffTopic(normalizedText) {
+  // Pure math expressions (e.g. "2+1", "5 * 3", "what is 10/2")
+  if (/\b\d+\s*[+\-*/^x×÷]\s*\d+/.test(normalizedText)) return true;
+  if (/\bwhat(\sis)?\s+\d+\s*(plus|minus|times|divided by|\+|\-|\*|\/|x)\s*\d+/i.test(normalizedText)) return true;
+  if (/^\s*[\d\s+\-*/^x×÷().]+\s*[=?]?\s*$/.test(normalizedText)) return true;
+  // Clearly off-topic subject keywords (non-biblical, non-church)
+  const offTopicTerms = [
+    'calculate', 'calculator', 'maths', 'algebra', 'geometry', 'trigonometry',
+    'chemistry', 'physics', 'biology', 'periodic table', 'atom', 'molecule',
+    'capital city', 'president', 'prime minister', 'stock market', 'cricket',
+    'football', 'bollywood', 'movie', 'film', 'song', 'music band',
+    'recipe', 'cook', 'weather', 'forecast', 'temperature',
+    'programming', 'python', 'javascript', 'html', 'css', 'code',
+    'write a poem', 'write an essay', 'tell me a joke',
+  ];
+  return offTopicTerms.some(term => normalizedText.includes(term));
+}
+

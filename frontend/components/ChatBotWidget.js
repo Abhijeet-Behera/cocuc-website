@@ -2,7 +2,8 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { normalizeInput, matchIntent, FALLBACK_REPLY, FALLBACK_SUGGESTIONS } from '@/lib/chatbotIntents';
+import { normalizeInput, matchIntent, isOffTopic, FALLBACK_REPLY, FALLBACK_SUGGESTIONS } from '@/lib/chatbotIntents';
+
 
 // ╔══════════════════════════════════════════════════════════╗
 // ║  CHATBOT LIVE TOGGLE                                     ║
@@ -56,6 +57,7 @@ export default function ChatBotWidget() {
   const [mounted, setMounted] = useState(false);
   const [isFooterVisible, setIsFooterVisible] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [preloaderDone, setPreloaderDone] = useState(false);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -71,6 +73,18 @@ export default function ChatBotWidget() {
       observer.observe(footerElement);
       return () => observer.disconnect();
     }
+  }, []);
+
+  // ── Wait for preloader before showing chatbot ─────────────
+  useEffect(() => {
+    // Already done (repeat visit within same session)
+    if (window.__preloaderDone) {
+      setPreloaderDone(true);
+      return;
+    }
+    const handler = () => setPreloaderDone(true);
+    window.addEventListener('preloader-complete', handler);
+    return () => window.removeEventListener('preloader-complete', handler);
   }, []);
 
   // ── Listen for mobile nav open/close ─────────────────────
@@ -178,6 +192,19 @@ export default function ChatBotWidget() {
         id: (Date.now() + 1).toString(),
         role: 'bot',
         content: matched.reply
+      }]);
+      setIsLoading(false);
+      return;
+    }
+
+    // ── Stage 3 pre-check: Off-topic filter (no AI for math / general knowledge)
+    if (isOffTopic(normalized)) {
+      await new Promise(r => setTimeout(r, 250));
+      setMessages(prev => [...prev, {
+        id: (Date.now() + 1).toString(),
+        role: 'bot',
+        content: 'I am here to help with questions about our church and the Bible. What would you like to know?',
+        suggestions: ['Service Timings', 'Pastors', 'Prayer Zones', 'Baptism Classes']
       }]);
       setIsLoading(false);
       return;
@@ -681,7 +708,7 @@ export default function ChatBotWidget() {
         }
       `}</style>
 
-      {mounted && typeof window !== 'undefined'
+      {mounted && preloaderDone && typeof window !== 'undefined'
         ? createPortal(
           <>
             {/* Mobile scrim backdrop — tap to close */}

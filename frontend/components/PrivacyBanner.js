@@ -23,32 +23,34 @@ export default function PrivacyBanner() {
   return (
     <div style={{
       position: 'fixed',
-      bottom: 0,
-      left: 0,
-      width: '100%',
+      bottom: '16px',
+      left: '16px',
+      maxWidth: 'calc(100% - 100px)',
       backgroundColor: 'rgba(0, 0, 0, 0.9)',
       color: 'white',
       padding: '1rem',
       display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
+      flexDirection: 'column',
+      gap: '10px',
+      alignItems: 'flex-start',
       zIndex: 9999,
-      boxShadow: '0 -2px 10px rgba(0,0,0,0.5)'
+      boxShadow: '0 4px 15px rgba(0,0,0,0.5)',
+      borderRadius: '12px'
     }}>
-      <p style={{ margin: 0, fontSize: '0.9rem', flex: 1 }}>
+      <p style={{ margin: 0, fontSize: '0.9rem', lineHeight: '1.4' }}>
         We value your privacy. We don't collect personal data unnecessarily. By continuing to use our site, you agree to our <a href="/privacy-policy" style={{ textDecoration: 'underline', color: '#4da6ff' }}>Privacy Policy</a>.
       </p>
       <button 
         onClick={handleAccept} 
         style={{
-          marginLeft: '1rem',
           padding: '0.5rem 1rem',
           backgroundColor: '#4da6ff',
           color: 'white',
           border: 'none',
-          borderRadius: '4px',
+          borderRadius: '6px',
           cursor: 'pointer',
-          fontWeight: 'bold'
+          fontWeight: 'bold',
+          alignSelf: 'flex-end'
         }}
       >
         Got it

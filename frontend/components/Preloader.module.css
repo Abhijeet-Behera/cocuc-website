@@ -1,3 +1,8 @@
+/* ═══════════════════════════════════════════════════════════
+   PRELOADER — Preloader.module.css
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Wrapper ─────────────────────────────────────────────── */
 .preloader {
   position: fixed;
   top: 0;
@@ -10,13 +15,17 @@
   align-items: center;
   justify-content: center;
   color: white;
+  overflow: hidden;
 }
 
+/* ── Content (text + progress) ───────────────────────────── */
 .content {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center; /* Centers everything */
+  justify-content: center;
   gap: 4rem;
   width: 100%;
   max-width: 600px;
@@ -24,6 +33,7 @@
   height: 100vh;
 }
 
+/* ── Text container ──────────────────────────────────────── */
 .textContainer {
   display: flex;
   flex-direction: column;
@@ -31,14 +41,13 @@
   justify-content: center;
   gap: 1.5rem;
   width: 100%;
-  margin-bottom: 4rem; /* Buffer space for the downward text animation */
+  margin-bottom: 4rem;
 }
 
 .lineWrapper {
   display: flex;
   align-items: center;
   justify-content: center;
-  /* overflow: hidden removed so blur and scale can break out */
 }
 
 .line {
@@ -52,6 +61,7 @@
   line-height: 1.2;
 }
 
+/* ── Progress bar ────────────────────────────────────────── */
 .progressContainer {
   width: 80%;
   max-width: 500px;
@@ -99,4 +109,90 @@
   color: #ffffff;
   min-width: 45px;
   text-align: right;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LATIN CROSS
+   Structure:
+     .crossWrap  — bounding box, centred via GSAP xPercent/yPercent
+       .vertBar  — vertical bar, draws downward (scaleY, origin: top)
+       .horizBar — horizontal bar, sweeps from centre (scaleX, origin: centre)
+   .crossGlow    — soft radial bloom, separate from wrap
+   ═══════════════════════════════════════════════════════════ */
+
+/*
+  Cross proportions (Latin cross):
+  Total height  : clamp(120px, 22vw, 200px)
+  Total width   : clamp(72px,  13vw, 120px)
+  Bar thickness : clamp(16px,   3vw,  26px)
+  Crossbeam sits at 28% from the top of the vertical bar.
+*/
+
+.crossWrap {
+  position: absolute;
+  /* top/left 50% + GSAP xPercent:-50 yPercent:-50 = perfectly centred */
+  top: 50%;
+  left: 50%;
+  width:  clamp(72px, 13vw, 120px);
+  height: clamp(120px, 22vw, 200px);
+  z-index: 4;
+  pointer-events: none;
+  /* Hidden from first render — GSAP animates it in */
+  opacity: 0;
+}
+
+/* ── Vertical bar ─────────────────────────────────────────── */
+.vertBar {
+  position: absolute;
+  /* Horizontally centred inside the wrap */
+  left: 50%;
+  top: 0;
+  /* GSAP sets xPercent: -50 to perfectly centre */
+  width:  clamp(16px, 3vw, 26px);
+  height: 100%;          /* full height of wrap */
+  background: #ffffff;
+  border-radius: 3px;
+  /* scaleY animated by GSAP; origin set to top via gsap.set */
+  box-shadow:
+    0 0 18px 4px  rgba(255, 255, 255, 0.22),
+    0 0 60px 12px rgba(255, 255, 255, 0.08);
+}
+
+/* ── Horizontal bar ───────────────────────────────────────── */
+.horizBar {
+  position: absolute;
+  /* Sits at 28% down the vertical bar = Latin cross crossbeam */
+  top: 28%;
+  left: 0;
+  /* GSAP sets yPercent: -50 to vertically centre the bar on that line */
+  width:  100%;          /* full width of wrap */
+  height: clamp(16px, 3vw, 26px);
+  background: #ffffff;
+  border-radius: 3px;
+  /* scaleX animated by GSAP; origin set to centre via gsap.set */
+  box-shadow:
+    0 0 18px 4px  rgba(255, 255, 255, 0.22),
+    0 0 60px 12px rgba(255, 255, 255, 0.08);
+}
+
+/* ── Glow bloom ───────────────────────────────────────────── */
+.crossGlow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* centred via GSAP xPercent/yPercent */
+  width:  clamp(220px, 42vw, 520px);
+  height: clamp(220px, 42vw, 520px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 210, 160, 0.10) 40%,
+    transparent 72%
+  );
+  filter: blur(18px);
+  z-index: 3;
+  pointer-events: none;
+  /* Hidden from first render — GSAP animates it in */
+  opacity: 0;
 }

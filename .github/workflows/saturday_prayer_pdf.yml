@@ -2,8 +2,8 @@ name: Saturday Evening Weekly Prayer PDF Generation
 
 on:
   schedule:
-    # Runs at 13:00 UTC every Saturday (18:30 IST / 6:30 PM Saturday evening in Bhubaneswar)
-    - cron: '0 13 * * 6'
+    # Runs at 03:30 UTC every Saturday (09:00 IST / 9:00 AM Saturday morning in Bhubaneswar)
+    - cron: '30 3 * * 6'
   workflow_dispatch:
     inputs:
       force:

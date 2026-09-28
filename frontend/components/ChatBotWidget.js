@@ -835,7 +835,7 @@ export default function ChatBotWidget() {
 
             {/* FAB Toggle Button */}
             <button
-              title="Ezer Bot - COC, Union Church ChatBot"
+              title="Ezer Bot (Union Church Bot)"
               onClick={() => setIsOpen(!isOpen)}
               className={`ezer-bot-btn ${isOpen ? 'is-open' : ''}`}
               aria-label="Toggle Chat"

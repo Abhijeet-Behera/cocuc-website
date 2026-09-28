@@ -8,6 +8,7 @@ import UpcomingEvents from '@/components/UpcomingEvents'
 import ChurchesMapSection from '@/components/ChurchesMapSection'
 import PrayerZonesMapSection from '@/components/PrayerZonesMapSection'
 import ChatBotWidget from '@/components/ChatBotWidget'
+import PrayerWidget from '@/components/PrayerWidget'
 import SecretaryAnnouncements from '@/components/SecretaryAnnouncements'
 import StemScrollNav from '@/components/StemScrollNav'
 import DonationSection from '@/components/DonationSection'
@@ -107,6 +108,7 @@ export default function Home() {
         <DonationSection />
       </div>
 
+      <PrayerWidget />
       <ChatBotWidget />
     </div>
   )

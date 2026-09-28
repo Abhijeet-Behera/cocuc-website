@@ -10,10 +10,13 @@ let hasPreloaded = false;
 export default function Preloader() {
   const [progress, setProgress] = useState(0)
   const [visible, setVisible] = useState(true)
-  const containerRef = useRef(null)
+  const containerRef  = useRef(null)
+  const crossWrapRef  = useRef(null)   // wrapper — centred at viewport centre
+  const vertBarRef    = useRef(null)   // vertical bar — animates scaleY from top
+  const horizBarRef   = useRef(null)   // horizontal bar — animates scaleX from centre
+  const crossGlowRef  = useRef(null)   // soft radial bloom behind cross
   const pathname = usePathname()
 
-  // Immediately hide preloader for feedback page
   if (pathname === '/feedback' || pathname === '/feedback/') {
     hasPreloaded = true;
   }
@@ -33,21 +36,17 @@ export default function Preloader() {
     document.documentElement.style.overflow = 'hidden'
     document.body.style.pointerEvents = 'none'
 
-    const preventScroll = (e) => {
-      e.preventDefault();
-    };
+    const preventScroll = (e) => e.preventDefault()
+    window.addEventListener('wheel',     preventScroll, { passive: false })
+    window.addEventListener('touchmove', preventScroll, { passive: false })
 
-    // Prevent wheel and touch scrolling forcefully (especially for mobile/iOS)
-    window.addEventListener('wheel', preventScroll, { passive: false });
-    window.addEventListener('touchmove', preventScroll, { passive: false });
-    
     const tl = gsap.timeline({
       onComplete: () => {
         document.body.style.overflow = ''
         document.documentElement.style.overflow = ''
         document.body.style.pointerEvents = ''
-        window.removeEventListener('wheel', preventScroll);
-        window.removeEventListener('touchmove', preventScroll);
+        window.removeEventListener('wheel',     preventScroll)
+        window.removeEventListener('touchmove', preventScroll)
         setVisible(false)
         if (typeof window !== 'undefined') {
           window.__preloaderDone = true
@@ -56,99 +55,146 @@ export default function Preloader() {
       }
     })
 
-    // Progress value animation
+    // ── Progress bar (parallel, 5s) ──────────────────────────────────────────
     tl.to({ val: 0 }, {
       val: 100,
-      duration: 3.5,
-      ease: "power1.inOut",
-      onUpdate: function() {
-        setProgress(Math.round(this.targets()[0].val))
-      }
+      duration: 5,
+      ease: 'power1.inOut',
+      onUpdate: function () { setProgress(Math.round(this.targets()[0].val)) }
     }, 0)
+    tl.to(`.${styles.progressFill}`, { width: '100%', duration: 5, ease: 'power1.inOut' }, 0)
 
-    // Progress bar width animation
-    tl.to(`.${styles.progressFill}`, {
-      width: '100%',
-      duration: 3.5,
-      ease: "power1.inOut"
-    }, 0)
+    // ── Initial states ────────────────────────────────────────────────────────
+    const lines = gsap.utils.toArray(`.${styles.line}`)
+    gsap.set(lines, { opacity: 0, scale: 0.8, y: 150 })
 
-    // Target yPercent positions to stack them dynamically based on font-size
-    // We only push them apart slightly to accommodate the 1.4x scale up
-    const targetYPercents = [-40, 0, 40]; 
-    const lines = gsap.utils.toArray(`.${styles.line}`);
+    gsap.set(crossWrapRef.current,  { xPercent: -50, yPercent: -50, opacity: 0 })
+    gsap.set(vertBarRef.current,    { scaleY: 0, transformOrigin: 'top center', xPercent: -50 })
+    gsap.set(horizBarRef.current,   { scaleX: 0, transformOrigin: 'center center', yPercent: -50 })
+    gsap.set(crossGlowRef.current,  { xPercent: -50, yPercent: -50, opacity: 0, scale: 0.6 })
 
-    // Set initial states: far below the screen, scaled down
-    gsap.set(lines, { opacity: 0, scale: 0.8, y: 150 });
+    // ── PHASE 1: Words pop in + red wobble + white settle ────────────────────
+    // stagger = 0.65s | pop 0.55s | elastic 0.9s
+    // Word 0: @0.10 → done ~1.70
+    // Word 1: @0.75 → done ~2.35
+    // Word 2: @1.40 → done ~3.00
+    const targetYPercents = [-40, 0, 40]
 
     lines.forEach((line, i) => {
-      // 1. Pop up from below into natural position
-      tl.to(line, {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        duration: 0.5,
-        ease: "back.out(1.5)"
-      }, i * 0.9 + 0.1);
+      const popAt = i * 0.65 + 0.1
+      const disAt = popAt + 0.55
+      const elAt  = disAt + 0.15
 
-      // 2. Dislocate (zoomed in, liquid wobble break)
-      tl.to(line, {
-        yPercent: targetYPercents[i], // Responsive tight stacking
-        scaleX: 1.6,
-        scaleY: 1.2,
-        skewX: 15,       // subtle liquid skew
-        duration: 0.2,
-        ease: "power2.in"
-      }, i * 0.9 + 0.6)
-      .to(line, {
-        scaleX: 1.4,
-        scaleY: 1.4,
-        skewX: 0,
-        color: '#ff7777', // subtle red type color
-        duration: 1.2,
-        ease: "elastic.out(1, 0.6)" // smooth water jelly wobble
-      }, ">");
-    });
+      tl.to(line, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: 'back.out(1.4)' }, popAt)
+      tl.to(line, { yPercent: targetYPercents[i], scaleX: 1.6, scaleY: 1.2, skewX: 12, color: '#ff3333', duration: 0.15, ease: 'power2.in' }, disAt)
+      tl.to(line, { scaleX: 1.3, scaleY: 1.3, skewX: 0, color: '#ffffff', duration: 0.9, ease: 'elastic.out(1, 0.55)' }, elAt)
+    })
 
-    // Out animation for text lines (parallax effect)
+    // ── PHASE 2: All words converge & vanish (@3.05) ─────────────────────────
     tl.to(`.${styles.line}`, {
-      y: "-=50", // move up relative to current dislocated pos
-      skewY: -3,
-      opacity: 0,
-      duration: 1,
-      stagger: 0.1,
-      ease: "power3.inOut"
-    }, "+=0.5") // Waits 0.5s after everything settles
+      yPercent: 0, scale: 0, opacity: 0, skewX: 0,
+      duration: 0.32, stagger: 0.05, ease: 'power4.in'
+    }, 3.05)
+    // Done ~3.45
 
-    // Slide up the entire preloader container
+    // ── PHASE 3: Latin cross draws in ────────────────────────────────────────
+    // 3a. Cross wrapper fades in gently
+    tl.to(crossWrapRef.current, { opacity: 1, duration: 0.2, ease: 'power1.out' }, 3.48)
+
+    // 3b. Vertical bar draws DOWN from top (scaleY 0 → 1, origin: top)
+    tl.to(vertBarRef.current, {
+      scaleY: 1,
+      duration: 0.55,
+      ease: 'power3.out'
+    }, 3.5)
+
+    // 3c. Horizontal bar sweeps from centre outward (scaleX 0 → 1, origin: centre)
+    //     Starts just before the vert bar finishes — feels purposeful, not rushed
+    tl.to(horizBarRef.current, {
+      scaleX: 1,
+      duration: 0.38,
+      ease: 'power2.out'
+    }, 3.85)
+
+    // 3d. Soft glow blooms behind the cross
+    tl.to(crossGlowRef.current, {
+      opacity: 1, scale: 1,
+      duration: 0.5,
+      ease: 'power2.out'
+    }, 3.85)
+
+    // ── PHASE 4: Cross zooms → bars dissolve on red bg → glow fades → slide up ──
+    // Cross fully formed at ~4.23s. Hold until 4.65s.
+
+    // 4a. Cross zooms in (expo.in — builds momentum)
+    tl.to(crossWrapRef.current, {
+      scale: 14,
+      duration: 0.45,
+      ease: 'expo.in'
+    }, 4.65)
+
+    // 4b. Bars dissolve smoothly throughout the zoom (sine.inOut — silky fade)
+    tl.to(crossWrapRef.current, {
+      opacity: 0,
+      duration: 0.42,
+      ease: 'sine.inOut'
+    }, 4.73)
+
+    // 4c. White glow swells to envelope the dissolving bars, then gently fades
+    //     into the red background — no bg color change, just the aura melting away
+    tl.to(crossGlowRef.current, {
+      scale: 3.5,
+      opacity: 0.9,
+      duration: 0.35,
+      ease: 'power2.out'
+    }, 4.65)
+
+    tl.to(crossGlowRef.current, {
+      opacity: 0,
+      duration: 0.38,
+      ease: 'power1.inOut'
+    }, 5.0)
+
+    // 4d. Slide up — red background stays exactly as-is
     tl.to(containerRef.current, {
       yPercent: -100,
-      duration: 1,
-      ease: "power3.inOut"
-    }, "<0.1") // Starts almost simultaneously with the text out animation
+      duration: 0.6,
+      ease: 'power2.inOut'
+    }, 5.2)
 
     return () => {
       document.body.style.overflow = ''
       document.documentElement.style.overflow = ''
       document.body.style.pointerEvents = ''
-      window.removeEventListener('wheel', preventScroll);
-      window.removeEventListener('touchmove', preventScroll);
+      window.removeEventListener('wheel',     preventScroll)
+      window.removeEventListener('touchmove', preventScroll)
       tl.kill()
     }
   }, [pathname])
 
-  if (pathname === '/feedback' || pathname === '/feedback/') return null;
-  if (!visible) return null;
+  if (pathname === '/feedback' || pathname === '/feedback/') return null
+  if (!visible) return null
 
   return (
     <div ref={containerRef} className={styles.preloader}>
+
+      {/* Radial glow behind the cross */}
+      <div ref={crossGlowRef} className={styles.crossGlow} />
+
+      {/* Latin cross — two independent bars */}
+      <div ref={crossWrapRef} className={styles.crossWrap}>
+        <div ref={vertBarRef}  className={styles.vertBar}  />
+        <div ref={horizBarRef} className={styles.horizBar} />
+      </div>
+
+      {/* Text + progress */}
       <div className={styles.content}>
         <div className={styles.textContainer}>
           <div className={styles.lineWrapper}><div className={styles.line} style={{ opacity: 0, transform: 'translateY(150px) scale(0.8)' }}>Worship</div></div>
           <div className={styles.lineWrapper}><div className={styles.line} style={{ opacity: 0, transform: 'translateY(150px) scale(0.8)' }}>Fellowship</div></div>
           <div className={styles.lineWrapper}><div className={styles.line} style={{ opacity: 0, transform: 'translateY(150px) scale(0.8)' }}>Witness</div></div>
         </div>
-        
+
         <div className={styles.progressContainer}>
           <div className={styles.progressBar}>
             <div className={styles.progressFill} />
@@ -156,6 +202,7 @@ export default function Preloader() {
           <div className={styles.progressText}>{progress}%</div>
         </div>
       </div>
+
     </div>
   )
 }

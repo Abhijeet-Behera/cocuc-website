@@ -62,7 +62,7 @@ export default function PrayerZonesClient() {
   const [totalPrayers, setTotalPrayers] = useState(0)
 
   useEffect(() => {
-    fetch(`${API_URL}/prayer_requests.php?action=count`)
+    fetch(`${API_URL}/prayer_requests.php?action=count&_t=${Date.now()}`, { cache: 'no-store' })
       .then(res => res.json())
       .then(data => {
         if (data && data.success && typeof data.count === 'number') {
@@ -280,6 +280,7 @@ export default function PrayerZonesClient() {
 
       setIsSubmitting(false)
       setSubmittedSuccess(true)
+      setTotalPrayers(prev => prev + 1)
       setTimeout(() => {
         setActiveModalZone(null)
         showToast(`Prayer request submitted for ${activeModalZone.zoneName}!`)
@@ -288,6 +289,7 @@ export default function PrayerZonesClient() {
       console.warn('Network / API error during prayer request submission:', err)
       setIsSubmitting(false)
       setSubmittedSuccess(true)
+      setTotalPrayers(prev => prev + 1)
       setTimeout(() => {
         setActiveModalZone(null)
         showToast(`Prayer request recorded for ${activeModalZone.zoneName}!`)

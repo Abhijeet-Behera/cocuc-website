@@ -1,5 +1,6 @@
 import PageHeader from '@/components/PageHeader'
 import Link from 'next/link'
+import PrayerZonesClient from '@/app/activities/prayer-zones/PrayerZonesClient'
 import styles from './thursday-cottage-prayer.module.css'
 
 export const metadata = {
@@ -130,9 +131,9 @@ export default function ThursdayCottagePrayerPage() {
             ))}
           </div>
 
-          {/* Prayer Zones */}
-          <h2 className={styles.sectionHeading}>About Our Prayer Zones</h2>
-          <div className={styles.zonesCard}>
+          {/* Prayer Zones Directory */}
+          <h2 className={styles.sectionHeading}>Explore Our 16 Prayer Zones</h2>
+          <div className={styles.zonesCard} style={{ marginBottom: '2rem' }}>
             <div className={styles.zonesBadge}>
               <span className={styles.zonesBadgeNumber}>16</span>
               <span className={styles.zonesBadgeLabel}>Prayer Zones</span>
@@ -141,17 +142,14 @@ export default function ThursdayCottagePrayerPage() {
               <p>
                 To ensure everyone can find a spiritual home close by, our church is divided into{' '}
                 <strong style={{ color: 'var(--color-text)' }}>16 Prayer Zones</strong> across Bhubaneswar. Each zone is led by dedicated
-                Prayer Coordinators who are ready to welcome you. Want to join your local prayer zone? Simply find your location from the link
-                below and get in touch with the respective Prayer Coordinator to get involved.
+                Prayer Coordinators who are ready to welcome you into weekly Thursday cottage fellowship.
               </p>
-              <Link href="/#prayer-zones" className={styles.zonesBtn}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="11" cy="11" r="8" />
-                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                </svg>
-                Find Your Zone
-              </Link>
             </div>
+          </div>
+
+          {/* Full Interactive 16 Prayer Zones Directory & Petition Modal */}
+          <div style={{ marginBottom: '3rem' }}>
+            <PrayerZonesClient showHeader={false} />
           </div>
 
           {/* December Christmas */}

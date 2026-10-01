@@ -88,9 +88,14 @@ class ChurchFPDF extends FPDF
         $startY = 10;
 
         if ($this->logoPath && file_exists($this->logoPath)) {
-            // Place logo (width ~20mm, height ~20mm)
-            $this->Image($this->logoPath, $startX, $startY, 18, 18);
-            $textX = $startX + 22;
+            // Guard check for supported image format (JPEG, PNG, GIF)
+            $imageInfo = @getimagesize($this->logoPath);
+            if ($imageInfo !== false && in_array($imageInfo[2], [IMAGETYPE_GIF, IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) {
+                $this->Image($this->logoPath, $startX, $startY, 18, 18);
+                $textX = $startX + 22;
+            } else {
+                $textX = $startX;
+            }
         } else {
             $textX = $startX;
         }
@@ -194,14 +199,22 @@ class PrayerPdfGenerator
         ];
         $text = strtr($text, $replacements);
 
-        // Convert remainder to ISO-8859-1
+        // Strip 4-byte unicode characters (emojis, etc.) that cannot be rendered in standard FPDF fonts
+        $text = preg_replace('/[\x{10000}-\x{10FFFF}]/u', '', $text) ?? $text;
+
+        // Safely transcode to ISO-8859-1 for FPDF without deprecated utf8_decode() in PHP 8.2+
+        if (function_exists('mb_convert_encoding')) {
+            return mb_convert_encoding($text, 'ISO-8859-1', 'UTF-8');
+        }
+
         if (function_exists('iconv')) {
-            $converted = @iconv('UTF-8', 'windows-1252//TRANSLIT', $text);
+            $converted = @iconv('UTF-8', 'windows-1252//TRANSLIT//IGNORE', $text);
             if ($converted !== false) {
                 return $converted;
             }
         }
-        return utf8_decode($text);
+
+        return @utf8_decode($text);
     }
 
     /**

@@ -153,10 +153,10 @@ class PrayerStorageService
                 $stmt = $this->pdo->prepare("
                     SELECT * FROM prayer_requests
                     WHERE status = 'pending'
-                      AND created_at >= ? AND created_at <= ?
+                      AND created_at <= ?
                     ORDER BY created_at ASC
                 ");
-                $stmt->execute([$startStamp, $endStamp]);
+                $stmt->execute([$endStamp]);
                 return $stmt->fetchAll();
             } catch (Throwable $e) {
                 // fallback
@@ -170,7 +170,7 @@ class PrayerStorageService
         foreach ($list as $item) {
             if (($item['status'] ?? 'pending') === 'pending') {
                 $createdAt = $item['created_at'] ?? '';
-                if ($createdAt >= $startStamp && $createdAt <= $endStamp) {
+                if ($createdAt <= $endStamp) {
                     $filtered[] = $item;
                 }
             }

@@ -53,7 +53,7 @@ function CountUp({ end, duration = 1.5 }) {
   return <span ref={nodeRef}>{count}</span>;
 }
 
-export default function PrayerZonesClient() {
+export default function PrayerZonesClient({ showHeader = true }) {
   const [localityQuery, setLocalityQuery] = useState('')
   const [pincodeQuery, setPincodeQuery] = useState('')
   const [expandedCards, setExpandedCards] = useState({})
@@ -72,14 +72,13 @@ export default function PrayerZonesClient() {
       .catch(err => console.warn('Failed to fetch prayer count:', err))
   }, [])
 
-  // Form state
+  // Form state (Centralised Prayer Request - locality input removed)
   const [prayerFormData, setPrayerFormData] = useState({
     name: '',
     email: '',
     phone: '',
     category: '',
     otherCategory: '',
-    locality: '',
     message: '',
   })
   const [formError, setFormError] = useState('')
@@ -95,7 +94,6 @@ export default function PrayerZonesClient() {
         phone: '',
         category: '',
         otherCategory: '',
-        locality: '',
         message: '',
       })
       setFormError('')
@@ -244,7 +242,7 @@ export default function PrayerZonesClient() {
       phone: prayerFormData.phone.trim(),
       category: prayerFormData.category === 'Other' ? prayerFormData.otherCategory.trim() : prayerFormData.category,
       zone_id: activeModalZone.id,
-      locality: prayerFormData.locality.trim(),
+      locality: activeModalZone.zoneName || 'Prayer Zone',
       request: prayerFormData.message.trim(),
     }
 
@@ -299,11 +297,13 @@ export default function PrayerZonesClient() {
 
   return (
     <div className={styles.pageWrapper}>
-      <PageHeader
-        category="Activities"
-        title="Prayer Zones"
-        description="Official Directory of the Church Prayer Zones — Connecting every street, family, and locality of Bhubaneswar through intercessory prayer and fellowship."
-      />
+      {showHeader && (
+        <PageHeader
+          category="Activities"
+          title="Prayer Zones"
+          description="Official Directory of the Church Prayer Zones — Connecting every street, family, and locality of Bhubaneswar through intercessory prayer and fellowship."
+        />
+      )}
 
       <div className={styles.contentContainer}>
         {/* ── Statistics Bar ── */}
@@ -595,50 +595,37 @@ export default function PrayerZonesClient() {
                   </div>
                 </div>
 
-                <div className={styles.formRow}>
-                  <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Prayer Category *</label>
-                    <select
-                      className={styles.formSelect}
-                      value={prayerFormData.category}
-                      onChange={(e) => setPrayerFormData({ ...prayerFormData, category: e.target.value })}
-                    >
-                      <option value="">Select category</option>
-                      <option value="Health & Healing">Health &amp; Healing</option>
-                      <option value="Family & Marriage Guidance">Family &amp; Marriage Guidance</option>
-                      <option value="Spiritual Growth & Dedication">Spiritual Growth &amp; Dedication</option>
-                      <option value="Youth & Children Fellowship">Youth &amp; Children Fellowship</option>
-                      <option value="Financial & Employment Needs">Financial &amp; Employment Needs</option>
-                      <option value="Thanksgiving & Testimony">Thanksgiving &amp; Praise</option>
-                      <option value="General Pastoral Intercession">General Pastoral Intercession</option>
-                      <option value="Other">Other</option>
-                    </select>
-                    {prayerFormData.category === 'Other' && (
-                      <div style={{ marginTop: '0.85rem' }}>
-                        <input
-                          type="text"
-                          className={styles.formInput}
-                          placeholder="Please specify category"
-                          value={prayerFormData.otherCategory}
-                          onChange={(e) => {
-                            setPrayerFormData({ ...prayerFormData, otherCategory: e.target.value })
-                            if (formError) setFormError('')
-                          }}
-                        />
-                      </div>
-                    )}
-                  </div>
-
-                  <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Locality / Area</label>
-                    <input
-                      type="text"
-                      className={styles.formInput}
-                      placeholder={`e.g. ${activeModalZone.localities[0] || 'Your street / colony'}`}
-                      value={prayerFormData.locality}
-                      onChange={(e) => setPrayerFormData({ ...prayerFormData, locality: e.target.value })}
-                    />
-                  </div>
+                <div className={styles.formGroup}>
+                  <label className={styles.formLabel}>Prayer Category *</label>
+                  <select
+                    className={styles.formSelect}
+                    value={prayerFormData.category}
+                    onChange={(e) => setPrayerFormData({ ...prayerFormData, category: e.target.value })}
+                  >
+                    <option value="">Select category</option>
+                    <option value="Health & Healing">Health &amp; Healing</option>
+                    <option value="Family & Marriage Guidance">Family &amp; Marriage Guidance</option>
+                    <option value="Spiritual Growth & Dedication">Spiritual Growth &amp; Dedication</option>
+                    <option value="Youth & Children Fellowship">Youth &amp; Children Fellowship</option>
+                    <option value="Financial & Employment Needs">Financial &amp; Employment Needs</option>
+                    <option value="Thanksgiving & Testimony">Thanksgiving &amp; Praise</option>
+                    <option value="General Pastoral Intercession">General Pastoral Intercession</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  {prayerFormData.category === 'Other' && (
+                    <div style={{ marginTop: '0.85rem' }}>
+                      <input
+                        type="text"
+                        className={styles.formInput}
+                        placeholder="Please specify category"
+                        value={prayerFormData.otherCategory}
+                        onChange={(e) => {
+                          setPrayerFormData({ ...prayerFormData, otherCategory: e.target.value })
+                          if (formError) setFormError('')
+                        }}
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div className={styles.formGroup}>

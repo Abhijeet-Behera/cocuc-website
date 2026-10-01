@@ -131,9 +131,10 @@ export default function Navbar() {
   ]
 
   const prayerMenu = [
-    { name: 'Morning Prayer', href: '/prayer/morning-prayer' },
-    { name: 'Monday Prayer', href: '/prayer/monday-prayer' },
-    { name: 'Thursday Cottage Prayer', href: '/prayer/thursday-cottage-prayer' },
+    { name: 'Overview & Submit Request', href: '/prayer' },
+    { name: 'Prayer Committee', href: '/prayer#committee' },
+    { name: 'Monday Prayer Wing', href: '/prayer/monday-prayer' },
+    { name: 'Thursday Cottage Prayer Zones', href: '/prayer/thursday-cottage-prayer' },
     { name: 'Evening Zoom Prayer', href: '/prayer/evening-zoom-prayer' },
     { name: 'Quarterly Prayer Week', href: '/prayer/quarterly-prayer-week' },
   ]
@@ -191,10 +192,7 @@ export default function Navbar() {
             <NavLink href="/events" scrolled={isNavSolid} onClick={() => setMobileMenuOpen(false)}>Events</NavLink>
             <NavLink href="/gallery" scrolled={isNavSolid} onClick={() => setMobileMenuOpen(false)}>Gallery</NavLink>
             <NavDropdown title="Activities" items={activitiesMenu} scrolled={isNavSolid} openDropdown={openDropdown} setOpenDropdown={setOpenDropdown} setMobileMenuOpen={setMobileMenuOpen} />
-            {/* Prayer Wings hidden temporarily */}
-            {/*
-            <NavDropdown title="Prayer Wings" items={prayerMenu} scrolled={isNavSolid} openDropdown={openDropdown} setOpenDropdown={setOpenDropdown} setMobileMenuOpen={setMobileMenuOpen} />
-*/}
+            <NavDropdown title="Prayer Wing" items={prayerMenu} scrolled={isNavSolid} openDropdown={openDropdown} setOpenDropdown={setOpenDropdown} setMobileMenuOpen={setMobileMenuOpen} />
             <NavLink
               href="/speaking-arrangements"
               scrolled={isNavSolid}

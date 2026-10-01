@@ -2,6 +2,15 @@
 
 declare(strict_types=1);
 
+if (file_exists(__DIR__ . '/../libs/PHPMailer/src/PHPMailer.php')) {
+    require_once __DIR__ . '/../libs/PHPMailer/src/Exception.php';
+    require_once __DIR__ . '/../libs/PHPMailer/src/PHPMailer.php';
+    require_once __DIR__ . '/../libs/PHPMailer/src/SMTP.php';
+}
+
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+
 /**
  * Mail service for routing individual prayer requests and weekly PDFs
  * to church pastoral and secretarial staff.
@@ -203,7 +212,8 @@ HTML;
     }
 
     /**
-     * Dispatch email using standard PHP mail() with MIME multipart formatting.
+     * Dispatch email using PHPMailer authenticated SMTP when configured,
+     * with graceful fallback to standard PHP mail() MIME multipart formatting.
      */
     private function sendMail(
         string $to,
@@ -213,6 +223,57 @@ HTML;
         ?string $attachmentPath = null,
         ?string $cc = null
     ): bool {
+        // 1. Try Authenticated SMTP with PHPMailer if SMTP_HOST is configured
+        $smtpHost = getenv('SMTP_HOST') ?: ($_ENV['SMTP_HOST'] ?? '');
+        $smtpUser = getenv('SMTP_USER') ?: ($_ENV['SMTP_USER'] ?? '');
+        $smtpPass = getenv('SMTP_PASS') ?: ($_ENV['SMTP_PASS'] ?? '');
+        $smtpPort = (int)(getenv('SMTP_PORT') ?: ($_ENV['SMTP_PORT'] ?? 587));
+
+        if (!empty($smtpHost) && !empty($smtpUser) && !empty($smtpPass) && class_exists(PHPMailer::class)) {
+            try {
+                $mail = new PHPMailer(true);
+                $mail->isSMTP();
+                $mail->Host = $smtpHost;
+                $mail->SMTPAuth = true;
+                $mail->Username = $smtpUser;
+                $mail->Password = $smtpPass;
+                if ($smtpPort === 465) {
+                    $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+                } else {
+                    $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+                }
+                $mail->Port = $smtpPort;
+                $mail->CharSet = 'UTF-8';
+
+                // From address: use SMTP_USER if it's an email (prevents Gmail/Hostinger 550 sender address rejection)
+                $fromAddress = (!empty($smtpUser) && filter_var($smtpUser, FILTER_VALIDATE_EMAIL))
+                    ? $smtpUser
+                    : $this->fromEmail;
+
+                $mail->setFrom($fromAddress, $this->fromName);
+                $mail->addReplyTo($this->fromEmail, $this->fromName);
+                $mail->addAddress($this->cleanHeader($to));
+
+                if (!empty($cc)) {
+                    $mail->addCC($this->cleanHeader($cc));
+                }
+
+                $mail->isHTML(true);
+                $mail->Subject = $subject;
+                $mail->Body = $htmlContent;
+                $mail->AltBody = $plainContent;
+
+                if ($attachmentPath && file_exists($attachmentPath)) {
+                    $mail->addAttachment($attachmentPath, basename($attachmentPath));
+                }
+
+                return $mail->send();
+            } catch (Throwable $e) {
+                error_log("PrayerMailService PHPMailer SMTP notice: " . $e->getMessage() . " - falling back to mail().");
+            }
+        }
+
+        // 2. Graceful Fallback: Standard PHP mail() MIME multipart
         $boundary = '==_Multipart_Boundary_x' . md5((string)microtime(true)) . 'x';
         $subBoundary = '==_Alternative_Boundary_x' . md5((string)microtime(true)) . 'x';
 

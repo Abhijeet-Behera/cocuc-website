@@ -50,6 +50,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             sendResponse(200, ['success' => true, 'count' => 0]);
         }
     }
+
+    if ($action === 'latest_pdf' || $action === 'download_latest_pdf') {
+        $reportsDir = __DIR__ . '/uploads/prayer_reports';
+        if (is_dir($reportsDir)) {
+            $files = glob($reportsDir . '/*.pdf');
+            if (!empty($files)) {
+                usort($files, fn($a, $b) => filemtime($b) <=> filemtime($a));
+                $latest = $files[0];
+                if (isset($_GET['download']) && $_GET['download'] === '1') {
+                    header('Content-Type: application/pdf');
+                    header('Content-Disposition: attachment; filename="' . basename($latest) . '"');
+                    header('Content-Length: ' . filesize($latest));
+                    readfile($latest);
+                    exit;
+                }
+                sendResponse(200, [
+                    'success' => true,
+                    'filename' => basename($latest),
+                    'path' => '/backend/uploads/prayer_reports/' . basename($latest),
+                    'size' => filesize($latest),
+                    'modified' => date('Y-m-d H:i:s', filemtime($latest))
+                ]);
+            }
+        }
+        sendResponse(404, ['success' => false, 'error' => 'No prayer report PDF found.']);
+    }
+
     sendResponse(400, ['success' => false, 'error' => 'Invalid GET action.']);
 }
 

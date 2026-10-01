@@ -1,0 +1,756 @@
+/* ==============================================================================
+   PRAYER WING - Church of Christ (Union Church) Bhubaneswar
+   Design System: Deep Maroon (#800000), Gold (#c59b27), Glassmorphism, Micro-animations
+   ============================================================================== */
+
+.pageWrapper {
+  min-height: 100vh;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  overflow-x: hidden;
+}
+
+/* ── Hero / Overview Banner ── */
+.heroBanner {
+  position: relative;
+  background: linear-gradient(135deg, #400000 0%, #800000 50%, #2b0000 100%);
+  padding: 5rem 1.5rem 4rem;
+  color: #ffffff;
+  overflow: hidden;
+  text-align: center;
+}
+
+.heroGlow {
+  position: absolute;
+  top: -30%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(197, 155, 39, 0.22) 0%, rgba(128, 0, 0, 0) 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(40px);
+}
+
+.heroBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(8px);
+  padding: 6px 18px;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #f7e6b5;
+  margin-bottom: 1.5rem;
+}
+
+.heroTitle {
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 800;
+  line-height: 1.15;
+  margin-bottom: 1.25rem;
+  color: #ffffff;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.heroSubtitle {
+  max-width: 760px;
+  margin: 0 auto 2.5rem;
+  font-size: 1.15rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.btnPrayerRequest {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, #c59b27 0%, #e5b94c 100%);
+  color: #2b0000;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 14px 28px;
+  border-radius: 50px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(197, 155, 39, 0.35);
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  text-decoration: none;
+}
+
+.btnPrayerRequest:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(197, 155, 39, 0.5);
+  filter: brightness(1.05);
+}
+
+.btnSecondaryAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 13px 24px;
+  border-radius: 50px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+}
+
+.btnSecondaryAction:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* ── Live Prayer Counter Glass Bar ── */
+.statsGlassBar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+  max-width: 1200px;
+  margin: -2.5rem auto 3.5rem;
+  padding: 0 1.5rem;
+  position: relative;
+  z-index: 5;
+}
+
+.statCard {
+  background: #ffffff;
+  border: 1px solid rgba(128, 0, 0, 0.12);
+  border-radius: 18px;
+  padding: 1.5rem 1.75rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+:global([data-theme='dark']) .statCard {
+  background: #1e1e1e;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.statCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(to bottom, #800000, #c59b27);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.statCard:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 36px rgba(128, 0, 0, 0.12);
+  border-color: rgba(128, 0, 0, 0.25);
+}
+
+.statCard:hover::before {
+  opacity: 1;
+}
+
+.statIconWrapper {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: rgba(128, 0, 0, 0.08);
+  color: #800000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+
+:global([data-theme='dark']) .statIconWrapper {
+  background: rgba(197, 155, 39, 0.15);
+  color: #e5b94c;
+}
+
+.statCard:hover .statIconWrapper {
+  transform: scale(1.08) rotate(4deg);
+}
+
+.statNumber {
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #800000;
+  margin-bottom: 0.35rem;
+}
+
+:global([data-theme='dark']) .statNumber {
+  color: #e5b94c;
+}
+
+.statLabel {
+  font-size: 0.85rem;
+  color: var(--color-text-muted, #666);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ── Sticky Sub-Navigation Bar ── */
+.subNavBar {
+  position: sticky;
+  top: 72px;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(128, 0, 0, 0.1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  padding: 0.6rem 1rem;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+:global([data-theme='dark']) .subNavBar {
+  background: rgba(20, 20, 20, 0.95);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.subNavBar::-webkit-scrollbar {
+  display: none;
+}
+
+.navPillList {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.navPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 50px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+  background: transparent;
+  border: 1px solid transparent;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.25s ease;
+}
+
+.navPill:hover {
+  background: rgba(128, 0, 0, 0.06);
+  color: #800000;
+  border-color: rgba(128, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+:global([data-theme='dark']) .navPill:hover {
+  background: rgba(197, 155, 39, 0.12);
+  color: #e5b94c;
+  border-color: rgba(197, 155, 39, 0.25);
+}
+
+.navPillActive {
+  background: #800000 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(128, 0, 0, 0.25);
+}
+
+:global([data-theme='dark']) .navPillActive {
+  background: #c59b27 !important;
+  color: #1a0000 !important;
+  box-shadow: 0 4px 14px rgba(197, 155, 39, 0.35);
+}
+
+/* ── Section Container & Typography ── */
+.sectionBlock {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 4.5rem 1.5rem;
+}
+
+.sectionHeader {
+  text-align: center;
+  max-width: 780px;
+  margin: 0 auto 3rem;
+}
+
+.sectionTag {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #800000;
+  background: rgba(128, 0, 0, 0.08);
+  padding: 5px 14px;
+  border-radius: 30px;
+  margin-bottom: 0.85rem;
+}
+
+:global([data-theme='dark']) .sectionTag {
+  color: #e5b94c;
+  background: rgba(197, 155, 39, 0.12);
+}
+
+.sectionTitle {
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-size: clamp(2rem, 3.5vw, 2.75rem);
+  font-weight: 800;
+  color: var(--color-text);
+  margin-bottom: 1rem;
+  line-height: 1.2;
+}
+
+.sectionDesc {
+  font-size: 1.05rem;
+  color: var(--color-text-muted, #666);
+  line-height: 1.7;
+}
+
+/* ── Centralised Prayer Request Box ── */
+.centralRequestBox {
+  background: linear-gradient(135deg, rgba(128, 0, 0, 0.04) 0%, rgba(197, 155, 39, 0.06) 100%);
+  border: 1px solid rgba(128, 0, 0, 0.15);
+  border-radius: 24px;
+  padding: 3rem 2.5rem;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.04);
+  margin-bottom: 4rem;
+  position: relative;
+  overflow: hidden;
+}
+
+:global([data-theme='dark']) .centralRequestBox {
+  background: linear-gradient(135deg, rgba(128, 0, 0, 0.2) 0%, rgba(25, 25, 25, 0.9) 100%);
+  border-color: rgba(197, 155, 39, 0.25);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+.requestFormGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+@media (max-width: 768px) {
+  .requestFormGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.formGroupFull {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.formLabel {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.formInput,
+.formSelect,
+.formTextarea {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(128, 0, 0, 0.15);
+  background: #ffffff;
+  color: var(--color-text);
+  font-size: 0.95rem;
+  font-family: inherit;
+  transition: all 0.25s ease;
+  box-sizing: border-box;
+}
+
+:global([data-theme='dark']) .formInput,
+:global([data-theme='dark']) .formSelect,
+:global([data-theme='dark']) .formTextarea {
+  background: #252525;
+  border-color: rgba(255, 255, 255, 0.15);
+  color: #f3f4f6;
+}
+
+.formInput:focus,
+.formSelect:focus,
+.formTextarea:focus {
+  outline: none;
+  border-color: #800000;
+  box-shadow: 0 0 0 3px rgba(128, 0, 0, 0.15);
+}
+
+:global([data-theme='dark']) .formInput:focus,
+:global([data-theme='dark']) .formSelect:focus,
+:global([data-theme='dark']) .formTextarea:focus {
+  border-color: #c59b27;
+  box-shadow: 0 0 0 3px rgba(197, 155, 39, 0.2);
+}
+
+.formError {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  margin-bottom: 1.25rem;
+}
+
+.formSuccess {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  padding: 16px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  text-align: center;
+  margin-bottom: 1.25rem;
+}
+
+/* ── Section 1: Prayer Committee Grid ── */
+.committeeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 1.5rem;
+}
+
+.memberCard {
+  background: #ffffff;
+  border: 1px solid rgba(128, 0, 0, 0.1);
+  border-radius: 18px;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  position: relative;
+  transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.03);
+}
+
+:global([data-theme='dark']) .memberCard {
+  background: #1c1c1c;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+.memberCard:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 32px rgba(128, 0, 0, 0.12);
+  border-color: rgba(128, 0, 0, 0.3);
+}
+
+:global([data-theme='dark']) .memberCard:hover {
+  border-color: rgba(197, 155, 39, 0.4);
+  box-shadow: 0 16px 32px rgba(197, 155, 39, 0.1);
+}
+
+.memberAvatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #800000 0%, #4a0000 100%);
+  color: #f7e6b5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+  border: 2px solid rgba(197, 155, 39, 0.4);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease;
+}
+
+.memberCard:hover .memberAvatar {
+  transform: scale(1.08);
+}
+
+.memberInfo {
+  flex: 1;
+}
+
+.memberName {
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 0.3rem;
+  line-height: 1.3;
+}
+
+.memberRoleBadge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.badgeConvenor {
+  background: rgba(128, 0, 0, 0.12);
+  color: #800000;
+  border: 1px solid rgba(128, 0, 0, 0.25);
+}
+
+:global([data-theme='dark']) .badgeConvenor {
+  background: rgba(197, 155, 39, 0.18);
+  color: #e5b94c;
+  border-color: rgba(197, 155, 39, 0.35);
+}
+
+.badgeSecretary {
+  background: rgba(30, 64, 175, 0.1);
+  color: #1e40af;
+  border: 1px solid rgba(30, 64, 175, 0.2);
+}
+
+:global([data-theme='dark']) .badgeSecretary {
+  background: rgba(96, 165, 250, 0.15);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.3);
+}
+
+.badgeMember {
+  background: rgba(107, 114, 128, 0.1);
+  color: #4b5563;
+}
+
+:global([data-theme='dark']) .badgeMember {
+  background: rgba(255, 255, 255, 0.08);
+  color: #9ca3af;
+}
+
+/* ── Section 2: Monday Prayer Wing ── */
+.mondayHighlightCard {
+  background: #ffffff;
+  border: 1px solid rgba(128, 0, 0, 0.12);
+  border-radius: 24px;
+  padding: 2.75rem;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.05);
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 2.5rem;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.35s ease;
+}
+
+:global([data-theme='dark']) .mondayHighlightCard {
+  background: #1d1d1d;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
+}
+
+@media (max-width: 860px) {
+  .mondayHighlightCard {
+    grid-template-columns: 1fr;
+    padding: 2rem 1.5rem;
+  }
+}
+
+.mondayHighlightCard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 48px rgba(128, 0, 0, 0.1);
+  border-color: rgba(128, 0, 0, 0.25);
+}
+
+.infoPillBox {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background: rgba(128, 0, 0, 0.03);
+  border: 1px solid rgba(128, 0, 0, 0.1);
+  border-radius: 16px;
+  padding: 1.5rem;
+}
+
+:global([data-theme='dark']) .infoPillBox {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.infoPillItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.infoPillIcon {
+  color: #800000;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+:global([data-theme='dark']) .infoPillIcon {
+  color: #e5b94c;
+}
+
+.scriptureQuoteCard {
+  background: linear-gradient(135deg, rgba(128, 0, 0, 0.05) 0%, rgba(197, 155, 39, 0.08) 100%);
+  border-left: 4px solid #800000;
+  border-radius: 0 14px 14px 0;
+  padding: 1.25rem 1.5rem;
+  font-style: italic;
+  color: var(--color-text);
+  margin-top: 1.5rem;
+  line-height: 1.6;
+}
+
+/* ── Section 4: Evening Zoom Prayer ── */
+.zoomPrayerGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2rem;
+}
+
+.zoomDetailsCard {
+  background: #ffffff;
+  border: 1px solid rgba(128, 0, 0, 0.12);
+  border-radius: 22px;
+  padding: 2.25rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:global([data-theme='dark']) .zoomDetailsCard {
+  background: #1e1e1e;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.zoomDetailsCard:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px rgba(128, 0, 0, 0.12);
+  border-color: rgba(128, 0, 0, 0.3);
+}
+
+.zoomMeetingBadge {
+  background: #2563eb;
+  color: #ffffff;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin-bottom: 1.25rem;
+}
+
+.sessionTimeline {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.sessionItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(128, 0, 0, 0.03);
+}
+
+:global([data-theme='dark']) .sessionItem {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.sessionTime {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #800000;
+  min-width: 80px;
+}
+
+:global([data-theme='dark']) .sessionTime {
+  color: #e5b94c;
+}
+
+.sessionDesc {
+  font-size: 0.92rem;
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+/* ── Toast Notification ── */
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  background: #111827;
+  color: #ffffff;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  font-weight: 600;
+  z-index: 9999;
+  border-left: 4px solid #c59b27;
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

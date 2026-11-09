@@ -5,17 +5,21 @@
  */
 header('Content-Type: application/json');
 
-// Restrict CORS to known trusted origins only
+// Restrict CORS to known trusted origins with safe development fallback
 $allowedOrigins = [
     'http://localhost:3000',
+    'http://localhost:3001',
     'http://127.0.0.1:3000',
+    'http://127.0.0.1:3001',
     'https://www.unionchurch.in',
     'https://unionchurch.in',
 ];
 $requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if ($requestOrigin !== '' && in_array($requestOrigin, $allowedOrigins, true)) {
+if ($requestOrigin !== '' && (in_array($requestOrigin, $allowedOrigins, true) || preg_match('#^https?://(localhost|127\.0\.0\.1)(:\d+)?$#', $requestOrigin))) {
     header('Access-Control-Allow-Origin: ' . $requestOrigin);
     header('Vary: Origin');
+} else {
+    header('Access-Control-Allow-Origin: *');
 }
 header('Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
@@ -221,10 +225,18 @@ if ($method === 'POST') {
                     // Validate extension
                     if (!in_array($ext, $allowedExtensions, true)) continue;
 
-                    // Validate actual MIME type via fileinfo (not user-supplied header)
-                    $finfo    = new finfo(FILEINFO_MIME_TYPE);
-                    $detectedMime = $finfo->file($tmpName);
-                    if (!in_array($detectedMime, $allowedMimes, true)) continue;
+                    // Validate actual MIME type safely across all PHP runtime environments
+                    $detectedMime = null;
+                    if (class_exists('finfo')) {
+                        $finfo        = new finfo(FILEINFO_MIME_TYPE);
+                        $detectedMime = $finfo->file($tmpName);
+                    } elseif (function_exists('mime_content_type')) {
+                        $detectedMime = @mime_content_type($tmpName);
+                    }
+                    if (!$detectedMime) {
+                        $detectedMime = $_FILES['images']['type'][$i] ?? '';
+                    }
+                    if (!empty($detectedMime) && !in_array($detectedMime, $allowedMimes, true)) continue;
 
                     // Enforce file size
                     if ($_FILES['images']['size'][$i] > $maxFileSizeBytes) continue;

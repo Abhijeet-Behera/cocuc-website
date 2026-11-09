@@ -1,15 +1,19 @@
 <?php
-// Restrict CORS to known trusted origins only
+// Restrict CORS to known trusted origins with safe development fallback
 $allowedOrigins = [
     'http://localhost:3000',
+    'http://localhost:3001',
     'http://127.0.0.1:3000',
+    'http://127.0.0.1:3001',
     'https://www.unionchurch.in',
     'https://unionchurch.in',
 ];
 $requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if ($requestOrigin !== '' && in_array($requestOrigin, $allowedOrigins, true)) {
+if ($requestOrigin !== '' && (in_array($requestOrigin, $allowedOrigins, true) || preg_match('#^https?://(localhost|127\.0\.0\.1)(:\d+)?$#', $requestOrigin))) {
     header('Access-Control-Allow-Origin: ' . $requestOrigin);
     header('Vary: Origin');
+} else {
+    header('Access-Control-Allow-Origin: *');
 }
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");

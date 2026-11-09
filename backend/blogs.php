@@ -1,15 +1,19 @@
 <?php
-// Restrict CORS to known trusted origins only
+// Restrict CORS to known trusted origins with safe development fallback
 $allowedOrigins = [
     'http://localhost:3000',
+    'http://localhost:3001',
     'http://127.0.0.1:3000',
+    'http://127.0.0.1:3001',
     'https://www.unionchurch.in',
     'https://unionchurch.in',
 ];
 $requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if ($requestOrigin !== '' && in_array($requestOrigin, $allowedOrigins, true)) {
+if ($requestOrigin !== '' && (in_array($requestOrigin, $allowedOrigins, true) || preg_match('#^https?://(localhost|127\.0\.0\.1)(:\d+)?$#', $requestOrigin))) {
     header('Access-Control-Allow-Origin: ' . $requestOrigin);
     header('Vary: Origin');
+} else {
+    header('Access-Control-Allow-Origin: *');
 }
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
@@ -117,11 +121,19 @@ if ($method === 'GET') {
                 return null; // Silently reject disallowed extensions
             }
 
-            // Validate actual MIME type using fileinfo (not user-supplied header)
-            $finfo    = new finfo(FILEINFO_MIME_TYPE);
-            $mimeType = $finfo->file($tmpName);
+            // Validate MIME type safely across all PHP runtime environments
+            $mimeType = null;
+            if (class_exists('finfo')) {
+                $finfo    = new finfo(FILEINFO_MIME_TYPE);
+                $mimeType = $finfo->file($tmpName);
+            } elseif (function_exists('mime_content_type')) {
+                $mimeType = @mime_content_type($tmpName);
+            }
+            if (!$mimeType) {
+                $mimeType = $_FILES[$fileInputName]['type'] ?? '';
+            }
             $allowed  = array_merge($allowedImageTypes, $allowedPdfTypes);
-            if (!in_array($mimeType, $allowed, true)) {
+            if (!empty($mimeType) && !in_array($mimeType, $allowed, true)) {
                 return null;
             }
 

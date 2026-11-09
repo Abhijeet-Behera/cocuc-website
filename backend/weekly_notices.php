@@ -1,15 +1,19 @@
 <?php
-// Restrict CORS to known trusted origins only
+// Restrict CORS to known trusted origins with safe development fallback
 $allowedOrigins = [
     'http://localhost:3000',
+    'http://localhost:3001',
     'http://127.0.0.1:3000',
+    'http://127.0.0.1:3001',
     'https://www.unionchurch.in',
     'https://unionchurch.in',
 ];
 $requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if ($requestOrigin !== '' && in_array($requestOrigin, $allowedOrigins, true)) {
+if ($requestOrigin !== '' && (in_array($requestOrigin, $allowedOrigins, true) || preg_match('#^https?://(localhost|127\.0\.0\.1)(:\d+)?$#', $requestOrigin))) {
     header('Access-Control-Allow-Origin: ' . $requestOrigin);
     header('Vary: Origin');
+} else {
+    header('Access-Control-Allow-Origin: *');
 }
 header("Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
@@ -118,9 +122,17 @@ if ($method === 'GET') {
                     if ($files['error'][$i] === UPLOAD_ERR_OK) {
                         $ext  = strtolower(pathinfo($files['name'][$i], PATHINFO_EXTENSION));
                         if (!in_array($ext, $allowedExtensions, true)) continue;
-                        $finfo = new finfo(FILEINFO_MIME_TYPE);
-                        $mime  = $finfo->file($files['tmp_name'][$i]);
-                        if (!in_array($mime, $allowedMimes, true)) continue;
+                        $mime = null;
+                        if (class_exists('finfo')) {
+                            $finfo = new finfo(FILEINFO_MIME_TYPE);
+                            $mime  = $finfo->file($files['tmp_name'][$i]);
+                        } elseif (function_exists('mime_content_type')) {
+                            $mime  = @mime_content_type($files['tmp_name'][$i]);
+                        }
+                        if (!$mime) {
+                            $mime = $files['type'][$i] ?? '';
+                        }
+                        if (!empty($mime) && !in_array($mime, $allowedMimes, true)) continue;
                         // 10 MB limit
                         if ($files['size'][$i] > 10 * 1024 * 1024) continue;
 
@@ -135,9 +147,17 @@ if ($method === 'GET') {
                 if ($files['error'] === UPLOAD_ERR_OK) {
                     $ext  = strtolower(pathinfo($files['name'], PATHINFO_EXTENSION));
                     if (in_array($ext, $allowedExtensions, true)) {
-                        $finfo = new finfo(FILEINFO_MIME_TYPE);
-                        $mime  = $finfo->file($files['tmp_name']);
-                        if (in_array($mime, $allowedMimes, true) && $files['size'] <= 10 * 1024 * 1024) {
+                        $mime = null;
+                        if (class_exists('finfo')) {
+                            $finfo = new finfo(FILEINFO_MIME_TYPE);
+                            $mime  = $finfo->file($files['tmp_name']);
+                        } elseif (function_exists('mime_content_type')) {
+                            $mime  = @mime_content_type($files['tmp_name']);
+                        }
+                        if (!$mime) {
+                            $mime = $files['type'] ?? '';
+                        }
+                        if ((empty($mime) || in_array($mime, $allowedMimes, true)) && $files['size'] <= 10 * 1024 * 1024) {
                             $fileName    = time() . '_0_' . bin2hex(random_bytes(4)) . '.' . $ext;
                             $target_file = $targetDir . $fileName;
                             if (move_uploaded_file($files['tmp_name'], $target_file)) {

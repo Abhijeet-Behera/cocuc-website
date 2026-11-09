@@ -1,5 +1,16 @@
 <?php
-header("Access-Control-Allow-Origin: *");
+// Restrict CORS to known trusted origins only
+$allowedOrigins = [
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    'https://www.unionchurch.in',
+    'https://unionchurch.in',
+];
+$requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if ($requestOrigin !== '' && in_array($requestOrigin, $allowedOrigins, true)) {
+    header('Access-Control-Allow-Origin: ' . $requestOrigin);
+    header('Vary: Origin');
+}
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
 header("Content-Type: application/json; charset=UTF-8");
@@ -52,8 +63,9 @@ if ($method === 'POST') {
                 "status" => "pending_payment"
             ]);
         } catch (PDOException $e) {
+            error_log('donations.php intent error: ' . $e->getMessage());
             http_response_code(500);
-            echo json_encode(["error" => "Failed to create donation intent: " . $e->getMessage()]);
+            echo json_encode(["error" => "Failed to create donation intent. Please try again."]);
         }
     } elseif ($action === 'confirm') {
         // Confirm payment details
@@ -83,8 +95,9 @@ if ($method === 'POST') {
                 echo json_encode(["error" => "Donation reference not found."]);
             }
         } catch (PDOException $e) {
+            error_log('donations.php confirm error: ' . $e->getMessage());
             http_response_code(500);
-            echo json_encode(["error" => "Failed to update payment details: " . $e->getMessage()]);
+            echo json_encode(["error" => "Failed to update payment details. Please try again."]);
         }
     } else {
         http_response_code(400);

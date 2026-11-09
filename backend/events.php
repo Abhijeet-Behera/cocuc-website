@@ -4,7 +4,19 @@
  * Supports GET (list/filter), POST (create), DELETE (remove)
  */
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
+
+// Restrict CORS to known trusted origins only
+$allowedOrigins = [
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    'https://www.unionchurch.in',
+    'https://unionchurch.in',
+];
+$requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if ($requestOrigin !== '' && in_array($requestOrigin, $allowedOrigins, true)) {
+    header('Access-Control-Allow-Origin: ' . $requestOrigin);
+    header('Vary: Origin');
+}
 header('Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 
@@ -83,8 +95,9 @@ if ($method === 'GET') {
             'count' => count($events)
         ]);
     } catch (Exception $e) {
+        error_log('events.php GET error: ' . $e->getMessage());
         http_response_code(500);
-        echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+        echo json_encode(['success' => false, 'error' => 'A server error occurred. Please try again later.']);
     }
     exit;
 }
@@ -188,6 +201,10 @@ if ($method === 'POST') {
 
         // Process File Uploads
         if (!empty($_FILES['images']) && is_array($_FILES['images']['name'])) {
+            $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+            $allowedMimes      = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+            $maxFileSizeBytes  = 10 * 1024 * 1024; // 10 MB per image
+
             $token = null;
             if ($folderId) {
                 $CREDENTIALS_PATH = __DIR__ . '/google-credentials.json';
@@ -197,10 +214,22 @@ if ($method === 'POST') {
             $count = count($_FILES['images']['name']);
             for ($i = 0; $i < $count; $i++) {
                 if ($_FILES['images']['error'][$i] === UPLOAD_ERR_OK) {
-                    $tmpName = $_FILES['images']['tmp_name'][$i];
+                    $tmpName  = $_FILES['images']['tmp_name'][$i];
                     $fileName = $_FILES['images']['name'][$i];
-                    $mimeType = $_FILES['images']['type'][$i];
+                    $ext      = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
 
+                    // Validate extension
+                    if (!in_array($ext, $allowedExtensions, true)) continue;
+
+                    // Validate actual MIME type via fileinfo (not user-supplied header)
+                    $finfo    = new finfo(FILEINFO_MIME_TYPE);
+                    $detectedMime = $finfo->file($tmpName);
+                    if (!in_array($detectedMime, $allowedMimes, true)) continue;
+
+                    // Enforce file size
+                    if ($_FILES['images']['size'][$i] > $maxFileSizeBytes) continue;
+
+                    $mimeType     = $detectedMime;
                     $uploadSuccess = false;
 
                     // 1. Try Google Drive if token and folder ID exist
@@ -265,10 +294,11 @@ if ($method === 'POST') {
                     if (!$uploadSuccess) {
                         $targetDir = __DIR__ . "/../uploads/events/$wingId/";
                         if (!file_exists($targetDir)) {
-                            mkdir($targetDir, 0777, true);
+                            mkdir($targetDir, 0755, true);
                         }
                         
-                        $safeFileName = time() . '_' . preg_replace("/[^a-zA-Z0-9.]/", "", basename($fileName));
+                        $ext          = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+                        $safeFileName = time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
                         $targetFilePath = $targetDir . $safeFileName;
                         
                         if (move_uploaded_file($tmpName, $targetFilePath)) {
@@ -315,8 +345,9 @@ if ($method === 'POST') {
             ]
         ]);
     } catch (Exception $e) {
+        error_log('events.php POST error: ' . $e->getMessage());
         http_response_code(500);
-        echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+        echo json_encode(['success' => false, 'error' => 'A server error occurred. Please try again later.']);
     }
     exit;
 }
@@ -339,8 +370,9 @@ if ($method === 'DELETE') {
 
         echo json_encode(['success' => true, 'message' => 'Event deleted successfully']);
     } catch (Exception $e) {
+        error_log('events.php DELETE error: ' . $e->getMessage());
         http_response_code(500);
-        echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+        echo json_encode(['success' => false, 'error' => 'A server error occurred. Please try again later.']);
     }
     exit;
 }

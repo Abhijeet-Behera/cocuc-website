@@ -1,5 +1,16 @@
 <?php
-header("Access-Control-Allow-Origin: *");
+// Restrict CORS to known trusted origins only
+$allowedOrigins = [
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    'https://www.unionchurch.in',
+    'https://unionchurch.in',
+];
+$requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if ($requestOrigin !== '' && in_array($requestOrigin, $allowedOrigins, true)) {
+    header('Access-Control-Allow-Origin: ' . $requestOrigin);
+    header('Vary: Origin');
+}
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
 
@@ -66,8 +77,8 @@ if ($action === 'verify_credentials') {
         exit;
     }
 
-    // Generate 6-digit OTP
-    $otp = sprintf("%06d", mt_rand(1, 999999));
+    // Generate 6-digit OTP (cryptographically secure)
+    $otp = sprintf("%06d", random_int(0, 999999));
     $hashed_otp = password_hash($otp, PASSWORD_DEFAULT);
     $expires_at = date('Y-m-d H:i:s', strtotime('+5 minutes'));
 
@@ -137,8 +148,9 @@ HTML;
         $mail->send();
         echo json_encode(["message" => "OTP sent successfully."]);
     } catch (Exception $e) {
+        error_log('developer_auth.php mailer error: ' . $mail->ErrorInfo);
         http_response_code(500);
-        echo json_encode(["error" => "Failed to send OTP. Mailer Error: {$mail->ErrorInfo}"]);
+        echo json_encode(["error" => "Failed to send OTP. Please try again or contact your system administrator."]);
     }
 } elseif ($action === 'verify_otp') {
     $email = $data['email'] ?? '';

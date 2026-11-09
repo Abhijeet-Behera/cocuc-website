@@ -1,5 +1,16 @@
 <?php
-header("Access-Control-Allow-Origin: *");
+// Restrict CORS to known trusted origins only
+$allowedOrigins = [
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    'https://www.unionchurch.in',
+    'https://unionchurch.in',
+];
+$requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if ($requestOrigin !== '' && in_array($requestOrigin, $allowedOrigins, true)) {
+    header('Access-Control-Allow-Origin: ' . $requestOrigin);
+    header('Vary: Origin');
+}
 header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
 
@@ -38,19 +49,48 @@ if ($method === 'GET') {
     $media_path = null;
 
     if (isset($_FILES['media'])) {
+        $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'webm', 'ogg', 'mov'];
+        $allowedMimeTypes  = [
+            'image/jpeg', 'image/png', 'image/gif', 'image/webp',
+            'video/mp4', 'video/webm', 'video/ogg', 'video/quicktime'
+        ];
+
         $target_dir = "../uploads/announcements/";
-        if (!is_dir($target_dir)) @mkdir($target_dir, 0777, true);
-        
-        $fileName = time() . '_' . basename($_FILES["media"]["name"]);
+        if (!is_dir($target_dir)) @mkdir($target_dir, 0755, true);
+
+        $origName = $_FILES['media']['name'];
+        $ext      = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+
+        if (!in_array($ext, $allowedExtensions, true)) {
+            http_response_code(400);
+            echo json_encode(["error" => "File type not allowed."]);
+            exit;
+        }
+
+        // Validate actual MIME via fileinfo
+        $finfo    = new finfo(FILEINFO_MIME_TYPE);
+        $mimeType = $finfo->file($_FILES['media']['tmp_name']);
+        if (!in_array($mimeType, $allowedMimeTypes, true)) {
+            http_response_code(400);
+            echo json_encode(["error" => "File content does not match its extension."]);
+            exit;
+        }
+
+        // 20 MB limit for media
+        if ($_FILES['media']['size'] > 20 * 1024 * 1024) {
+            http_response_code(400);
+            echo json_encode(["error" => "File exceeds the 20 MB size limit."]);
+            exit;
+        }
+
+        $fileName    = time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
         $target_file = $target_dir . $fileName;
-        
-        if (move_uploaded_file($_FILES["media"]["tmp_name"], $target_file)) {
+
+        if (move_uploaded_file($_FILES['media']['tmp_name'], $target_file)) {
             $media_path = "/uploads/announcements/" . $fileName;
-            // Basic detection if it's image or video
-            $ext = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));
             if (in_array($ext, ['mp4', 'webm', 'ogg', 'mov'])) {
                 $media_type = 'video';
-            } elseif (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
+            } else {
                 $media_type = 'image';
             }
         }
@@ -74,8 +114,9 @@ if ($method === 'GET') {
         
         echo json_encode(["message" => "Announcement created successfully", "id" => $new_id]);
     } catch (PDOException $e) {
+        error_log('announcements.php PDO error: ' . $e->getMessage());
         http_response_code(500);
-        echo json_encode(["error" => "Database error: " . $e->getMessage()]);
+        echo json_encode(["error" => "A database error occurred. Please try again later."]);
     }
 }
 ?>

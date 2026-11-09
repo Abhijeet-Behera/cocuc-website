@@ -189,3 +189,15 @@ CREATE TABLE IF NOT EXISTS weekly_prayer_pdfs (
     generated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- =====================================================================
+-- Security Addition: Login attempt rate-limiting table (added 2026-11)
+-- Run once in phpMyAdmin after the initial schema to enable brute-force
+-- protection on the auth.php login endpoint.
+-- =====================================================================
+CREATE TABLE IF NOT EXISTS login_attempts (
+    id           INT AUTO_INCREMENT PRIMARY KEY,
+    ip_address   VARCHAR(45) NOT NULL,
+    attempted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_ip_time (ip_address, attempted_at)
+);
+

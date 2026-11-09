@@ -1,5 +1,16 @@
 <?php
-header("Access-Control-Allow-Origin: *");
+// Restrict CORS to known trusted origins only
+$allowedOrigins = [
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    'https://www.unionchurch.in',
+    'https://unionchurch.in',
+];
+$requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if ($requestOrigin !== '' && in_array($requestOrigin, $allowedOrigins, true)) {
+    header('Access-Control-Allow-Origin: ' . $requestOrigin);
+    header('Vary: Origin');
+}
 header("Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
 header("Content-Type: application/json; charset=UTF-8");
@@ -79,17 +90,41 @@ if ($method === 'GET') {
 
     $target_dir = __DIR__ . "/uploads/weekly_notices/";
     if (!is_dir($target_dir))
-        @mkdir($target_dir, 0777, true);
+        @mkdir($target_dir, 0755, true);
+
+    // Allowed document/image extensions for weekly notices
+    $allowedDocExtensions = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'webp'];
+    $allowedDocMimes      = [
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'image/jpeg', 'image/png', 'image/webp',
+    ];
 
     function handleUploads($fileInputName, $targetDir)
     {
+        $allowedExtensions = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'webp'];
+        $allowedMimes      = [
+            'application/pdf',
+            'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'image/jpeg', 'image/png', 'image/webp',
+        ];
         $uploadedPaths = [];
         if (isset($_FILES[$fileInputName])) {
             $files = $_FILES[$fileInputName];
             if (is_array($files['name'])) {
                 for ($i = 0; $i < count($files['name']); $i++) {
                     if ($files['error'][$i] === UPLOAD_ERR_OK) {
-                        $fileName = time() . '_' . $i . '_' . preg_replace("/[^a-zA-Z0-9.-]/", "_", basename($files['name'][$i]));
+                        $ext  = strtolower(pathinfo($files['name'][$i], PATHINFO_EXTENSION));
+                        if (!in_array($ext, $allowedExtensions, true)) continue;
+                        $finfo = new finfo(FILEINFO_MIME_TYPE);
+                        $mime  = $finfo->file($files['tmp_name'][$i]);
+                        if (!in_array($mime, $allowedMimes, true)) continue;
+                        // 10 MB limit
+                        if ($files['size'][$i] > 10 * 1024 * 1024) continue;
+
+                        $fileName    = time() . '_' . $i . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
                         $target_file = $targetDir . $fileName;
                         if (move_uploaded_file($files['tmp_name'][$i], $target_file)) {
                             $uploadedPaths[] = "/uploads/weekly_notices/" . $fileName;
@@ -98,10 +133,17 @@ if ($method === 'GET') {
                 }
             } else {
                 if ($files['error'] === UPLOAD_ERR_OK) {
-                    $fileName = time() . '_0_' . preg_replace("/[^a-zA-Z0-9.-]/", "_", basename($files['name']));
-                    $target_file = $targetDir . $fileName;
-                    if (move_uploaded_file($files['tmp_name'], $target_file)) {
-                        $uploadedPaths[] = "/uploads/weekly_notices/" . $fileName;
+                    $ext  = strtolower(pathinfo($files['name'], PATHINFO_EXTENSION));
+                    if (in_array($ext, $allowedExtensions, true)) {
+                        $finfo = new finfo(FILEINFO_MIME_TYPE);
+                        $mime  = $finfo->file($files['tmp_name']);
+                        if (in_array($mime, $allowedMimes, true) && $files['size'] <= 10 * 1024 * 1024) {
+                            $fileName    = time() . '_0_' . bin2hex(random_bytes(4)) . '.' . $ext;
+                            $target_file = $targetDir . $fileName;
+                            if (move_uploaded_file($files['tmp_name'], $target_file)) {
+                                $uploadedPaths[] = "/uploads/weekly_notices/" . $fileName;
+                            }
+                        }
                     }
                 }
             }
@@ -179,8 +221,9 @@ if ($method === 'GET') {
             echo json_encode(["message" => "Notice created successfully", "id" => $new_id]);
         }
     } catch (PDOException $e) {
+        error_log('weekly_notices.php PDO error: ' . $e->getMessage());
         http_response_code(500);
-        echo json_encode(["error" => "Database error: " . $e->getMessage()]);
+        echo json_encode(["error" => "A database error occurred. Please try again later."]);
     }
 }
 ?>

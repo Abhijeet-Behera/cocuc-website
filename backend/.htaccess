@@ -1,10 +1,10 @@
-# Protect sensitive files and configuration from direct public access
-<FilesMatch "\.(env|json|ini|log|sql|git)$">
+# Protect sensitive configuration, databases, logs, and server scripts from direct web download
+<FilesMatch "\.(env|json|ini|log|sql|git|py|zip)$">
     Order allow,deny
     Deny from all
 </FilesMatch>
 
-# Optional: Disable directory browsing
+# Disable directory browsing
 Options -Indexes
 
 # HTTP Security Headers
@@ -14,4 +14,7 @@ Options -Indexes
     Header set X-Content-Type-Options "nosniff"
     Header set X-Frame-Options "SAMEORIGIN"
     Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set X-Permitted-Cross-Domain-Policies "none"
+    Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    Header always append X-XSS-Protection "1; mode=block"
 </IfModule>

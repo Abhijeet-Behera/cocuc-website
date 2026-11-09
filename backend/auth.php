@@ -1,5 +1,20 @@
 <?php
-header("Access-Control-Allow-Origin: *");
+// Restrict CORS to known trusted origins only
+$allowedOrigins = [
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    'https://www.unionchurch.in',
+    'https://unionchurch.in',
+];
+
+$requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if ($requestOrigin !== '' && in_array($requestOrigin, $allowedOrigins, true)) {
+    header('Access-Control-Allow-Origin: ' . $requestOrigin);
+    header('Vary: Origin');
+} else {
+    // No CORS header for unknown origins — browser will block the request
+}
+
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
 
@@ -53,6 +68,30 @@ if ($action === 'register') {
         echo json_encode(["error" => "Email or mobile may already exist"]);
     }
 } elseif ($action === 'login') {
+    // ----- Brute-force rate limiting: max 10 failed attempts per IP per 15 minutes -----
+    $loginIp = getClientIP();
+    $windowSeconds = 900; // 15 minutes
+    $maxAttempts   = 10;
+
+    try {
+        // Clean up old records first
+        $pdo->prepare("DELETE FROM login_attempts WHERE attempted_at < DATE_SUB(NOW(), INTERVAL ? SECOND)")
+            ->execute([$windowSeconds]);
+
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM login_attempts WHERE ip_address = ? AND attempted_at > DATE_SUB(NOW(), INTERVAL ? SECOND)");
+        $stmt->execute([$loginIp, $windowSeconds]);
+        $attemptCount = (int) $stmt->fetchColumn();
+
+        if ($attemptCount >= $maxAttempts) {
+            http_response_code(429);
+            echo json_encode(["error" => "Too many failed login attempts. Please wait 15 minutes before trying again."]);
+            exit;
+        }
+    } catch (PDOException $e) {
+        // If the table doesn't exist yet, we skip rate limiting gracefully
+        error_log('auth.php rate-limit table missing: ' . $e->getMessage());
+    }
+
     // Verify reCAPTCHA
     $recaptchaToken = $data['recaptcha_token'] ?? '';
     if (!$recaptchaToken) {
@@ -83,7 +122,12 @@ if ($action === 'register') {
     $user = $stmt->fetch();
 
     if ($user && password_verify($password, $user['password_hash'])) {
-
+        // Clear failed attempts upon successful login
+        try {
+            $pdo->prepare("DELETE FROM login_attempts WHERE ip_address = ?")->execute([$loginIp]);
+        } catch (PDOException $e) {
+            // Ignore if table does not exist
+        }
 
         $payload = [
             'id' => $user['id'],
@@ -97,6 +141,13 @@ if ($action === 'register') {
         
         echo json_encode(["message" => "Login successful", "token" => $token, "user" => $user]);
     } else {
+        // Log the failed attempt for rate-limiting
+        try {
+            $pdo->prepare("INSERT INTO login_attempts (ip_address, attempted_at) VALUES (?, NOW())")
+                ->execute([$loginIp]);
+        } catch (PDOException $e) {
+            error_log('auth.php: failed to log attempt: ' . $e->getMessage());
+        }
         http_response_code(401);
         echo json_encode(["error" => "Invalid credentials"]);
     }

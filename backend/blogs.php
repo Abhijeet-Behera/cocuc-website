@@ -1,5 +1,16 @@
 <?php
-header("Access-Control-Allow-Origin: *");
+// Restrict CORS to known trusted origins only
+$allowedOrigins = [
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    'https://www.unionchurch.in',
+    'https://unionchurch.in',
+];
+$requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if ($requestOrigin !== '' && in_array($requestOrigin, $allowedOrigins, true)) {
+    header('Access-Control-Allow-Origin: ' . $requestOrigin);
+    header('Vary: Origin');
+}
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
 
@@ -93,9 +104,35 @@ if ($method === 'GET') {
 
     function handleUpload($fileInputName, $targetDir) {
         if (isset($_FILES[$fileInputName]) && $_FILES[$fileInputName]['error'] === UPLOAD_ERR_OK) {
-            $fileName = time() . '_' . preg_replace("/[^a-zA-Z0-9.-]/", "_", basename($_FILES[$fileInputName]["name"]));
+            $allowedImageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+            $allowedPdfTypes   = ['application/pdf'];
+            $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf'];
+
+            $tmpName  = $_FILES[$fileInputName]['tmp_name'];
+            $origName = $_FILES[$fileInputName]['name'];
+            $ext      = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+
+            // Validate extension
+            if (!in_array($ext, $allowedExtensions, true)) {
+                return null; // Silently reject disallowed extensions
+            }
+
+            // Validate actual MIME type using fileinfo (not user-supplied header)
+            $finfo    = new finfo(FILEINFO_MIME_TYPE);
+            $mimeType = $finfo->file($tmpName);
+            $allowed  = array_merge($allowedImageTypes, $allowedPdfTypes);
+            if (!in_array($mimeType, $allowed, true)) {
+                return null;
+            }
+
+            // Limit file size to 5 MB
+            if ($_FILES[$fileInputName]['size'] > 5 * 1024 * 1024) {
+                return null;
+            }
+
+            $fileName    = time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
             $target_file = $targetDir . $fileName;
-            if (move_uploaded_file($_FILES[$fileInputName]["tmp_name"], $target_file)) {
+            if (move_uploaded_file($tmpName, $target_file)) {
                 return "/uploads/blogs/" . $fileName;
             }
         }
@@ -144,8 +181,9 @@ if ($method === 'GET') {
             echo json_encode(["message" => "Blog created successfully", "id" => $new_id]);
         }
     } catch (PDOException $e) {
+        error_log('blogs.php PDO error: ' . $e->getMessage());
         http_response_code(500);
-        echo json_encode(["error" => "Database error: " . $e->getMessage()]);
+        echo json_encode(["error" => "A database error occurred. Please try again later."]);
     }
 }
 ?>

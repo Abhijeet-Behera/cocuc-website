@@ -1,5 +1,16 @@
 <?php
-header("Access-Control-Allow-Origin: *");
+// Restrict CORS to known trusted origins only
+$allowedOrigins = [
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    'https://www.unionchurch.in',
+    'https://unionchurch.in',
+];
+$requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if ($requestOrigin !== '' && in_array($requestOrigin, $allowedOrigins, true)) {
+    header('Access-Control-Allow-Origin: ' . $requestOrigin);
+    header('Vary: Origin');
+}
 header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
 
@@ -59,10 +70,10 @@ if ($method === 'GET') {
     $isRegistered = in_array($clientIp, $registeredIps, true);
 
     header('Content-Type: application/json');
+    // Do NOT expose the client IP in the response body
     echo json_encode([
         'registered' => $isRegistered,
-        'showAd' => !$isRegistered,
-        'ip' => $clientIp
+        'showAd' => !$isRegistered
     ]);
     exit(0);
 } elseif ($method === 'POST') {
@@ -74,8 +85,7 @@ if ($method === 'GET') {
         header('Content-Type: application/json');
         echo json_encode([
             'success' => true,
-            'registered' => true,
-            'ip' => $clientIp
+            'registered' => true
         ]);
         exit(0);
     } elseif ($action === 'reset') {
@@ -87,8 +97,7 @@ if ($method === 'GET') {
         header('Content-Type: application/json');
         echo json_encode([
             'success' => true,
-            'registered' => false,
-            'ip' => $clientIp
+            'registered' => false
         ]);
         exit(0);
     }

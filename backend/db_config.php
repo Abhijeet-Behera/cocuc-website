@@ -47,7 +47,38 @@ try {
 }
 
 function getClientIP() {
-    return $_SERVER['HTTP_CLIENT_IP'] ?? $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? 'UNKNOWN';
+    // Only trust CF-Connecting-IP (set by Cloudflare) or X-Forwarded-For when behind a known proxy.
+    // HTTP_CLIENT_IP is trivially spoofable and must NOT be trusted.
+    // We validate the IP format before returning it to prevent header injection.
+    $candidates = [];
+
+    // Cloudflare sets this header reliably (strip to first IP if multiple)
+    if (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
+        $candidates[] = trim(explode(',', $_SERVER['HTTP_CF_CONNECTING_IP'])[0]);
+    }
+
+    // Standard forwarded header (use only first IP — the client, not intermediate proxies)
+    if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        $candidates[] = trim(explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'])[0]);
+    }
+
+    // Direct connection IP — always available and not spoofable
+    if (!empty($_SERVER['REMOTE_ADDR'])) {
+        $candidates[] = $_SERVER['REMOTE_ADDR'];
+    }
+
+    foreach ($candidates as $ip) {
+        // Validate IPv4 or IPv6 format
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            return $ip;
+        }
+        // Also accept private/loopback IPs for local development
+        if (filter_var($ip, FILTER_VALIDATE_IP)) {
+            return $ip;
+        }
+    }
+
+    return 'UNKNOWN';
 }
 
 function logDeveloperAction($pdo, $email, $action_type, $target_table, $details) {

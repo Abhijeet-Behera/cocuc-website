@@ -421,17 +421,65 @@
   pointer-events: none;
 }
 
-/* Mobile adjustments so center texts, cross, and progress bar stay clear */
-@media (max-width: 640px) {
+/* ── Responsive Adjustments (Desktop > 1024px left untouched) ── */
+
+/* Tablets & Small Laptops (641px – 1024px) */
+@media (max-width: 1024px) {
   .cornerDecor {
-    width: 148px;
-    height: 92px;
+    width: clamp(165px, 23vw, 240px);
+    height: clamp(98px, 14vw, 145px);
   }
 
   .baubleWrap {
-    top: 15px;
-    width: 45px;
-    height: 88px;
+    top: clamp(14px, 2.2vw, 22px);
+    width: clamp(46px, 6vw, 64px);
+    height: clamp(90px, 11.8vw, 126px);
+  }
+
+  .baubleWrapLeft,
+  .baubleWrapRight {
+    left: clamp(18px, 3.2vw, 36px);
+  }
+
+  .bottomLandscape {
+    height: clamp(120px, 19vh, 175px);
+  }
+
+  .hillsSvg {
+    height: clamp(76px, 12vh, 118px);
+  }
+
+  .churchSvg {
+    width: clamp(162px, 22vw, 235px);
+    bottom: 0;
+  }
+
+  .mangerSvg {
+    width: clamp(142px, 19.5vw, 205px);
+    bottom: 0;
+  }
+
+  .snowBlendVeil {
+    height: clamp(18px, 3vh, 30px);
+    opacity: 0.78;
+  }
+}
+
+/* Phones (<= 640px) */
+@media (max-width: 640px) {
+  .cornerDecor {
+    width: clamp(134px, 40vw, 168px);
+    height: auto;
+  }
+
+  .garlandSvg {
+    height: auto;
+  }
+
+  .baubleWrap {
+    top: 12px;
+    width: 38px;
+    height: 76px;
   }
 
   .baubleWrapLeft,
@@ -440,19 +488,107 @@
   }
 
   .bottomLandscape {
-    height: 130px;
+    height: 118px;
+  }
+
+  .hillsSvg {
+    height: 74px;
   }
 
   .churchSvg {
-    width: 150px;
+    width: clamp(124px, 38vw, 156px);
+    bottom: 0;
   }
 
   .mangerSvg {
-    width: 132px;
+    width: clamp(110px, 34vw, 138px);
+    bottom: 0;
+  }
+
+  .snowBlendVeil {
+    height: 16px;
+    opacity: 0.72;
   }
 
   .snowflake {
     scale: 0.8;
+  }
+}
+
+/* Compact Phones (<= 380px) */
+@media (max-width: 380px) {
+  .cornerDecor {
+    width: 128px;
+  }
+
+  .baubleWrap {
+    top: 10px;
+    width: 33px;
+    height: 65px;
+  }
+
+  .baubleWrapLeft,
+  .baubleWrapRight {
+    left: 13px;
+  }
+
+  .bottomLandscape {
+    height: 104px;
+  }
+
+  .hillsSvg {
+    height: 64px;
+  }
+
+  .churchSvg {
+    width: 118px;
+  }
+
+  .mangerSvg {
+    width: 104px;
+  }
+
+  .snowBlendVeil {
+    height: 14px;
+  }
+}
+
+/* Short Landscape Mobile Viewports */
+@media (max-height: 520px) and (max-width: 920px) {
+  .cornerDecor {
+    width: 140px;
+    height: auto;
+  }
+
+  .baubleWrap {
+    top: 10px;
+    width: 34px;
+    height: 66px;
+  }
+
+  .baubleWrapLeft,
+  .baubleWrapRight {
+    left: 15px;
+  }
+
+  .bottomLandscape {
+    height: 88px;
+  }
+
+  .hillsSvg {
+    height: 56px;
+  }
+
+  .churchSvg {
+    width: 122px;
+  }
+
+  .mangerSvg {
+    width: 108px;
+  }
+
+  .snowBlendVeil {
+    height: 13px;
   }
 }
 

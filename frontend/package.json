@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "node --max-old-space-size=8192 ./node_modules/next/dist/bin/next dev",
+    "predev": "node ./scripts/sync-christmas.mjs",
+    "dev": "node ./scripts/dev-with-christmas.mjs",
+    "prebuild": "node ./scripts/sync-christmas.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

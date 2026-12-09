@@ -7,33 +7,78 @@ const christmasSrc = path.join(christmasRoot, 'src');
 const activeDir = path.join(frontendRoot, '.christmas');
 const activeSrc = path.join(activeDir, 'src');
 
+function syncDirIncremental(srcDir, destDir) {
+  fs.mkdirSync(destDir, { recursive: true });
+  const srcEntries = fs.readdirSync(srcDir, { withFileTypes: true });
+  const srcNames = new Set(srcEntries.map((e) => e.name));
+
+  // Remove stale entries not in srcDir (ignore Windows file-lock errors gracefully)
+  for (const destEntry of fs.readdirSync(destDir, { withFileTypes: true })) {
+    if (!srcNames.has(destEntry.name)) {
+      const target = path.join(destDir, destEntry.name);
+      try {
+        fs.rmSync(target, { recursive: true, force: true });
+      } catch {
+        // Skip locked files on Windows while dev server is watching
+      }
+    }
+  }
+
+  // Copy new or changed files
+  for (const entry of srcEntries) {
+    const srcPath = path.join(srcDir, entry.name);
+    const destPath = path.join(destDir, entry.name);
+
+    if (entry.isDirectory()) {
+      syncDirIncremental(srcPath, destPath);
+    } else if (entry.isFile()) {
+      let needsCopy = !fs.existsSync(destPath);
+      if (!needsCopy) {
+        const sStat = fs.statSync(srcPath);
+        const dStat = fs.statSync(destPath);
+        needsCopy = sStat.size !== dStat.size || sStat.mtimeMs > dStat.mtimeMs;
+      }
+      if (needsCopy) {
+        fs.copyFileSync(srcPath, destPath);
+      }
+    }
+  }
+}
+
 // Ensure .christmas folder exists
 fs.mkdirSync(activeDir, { recursive: true });
-
-// Clean previous synced src
-if (fs.existsSync(activeSrc)) {
-  fs.rmSync(activeSrc, { recursive: true, force: true });
-}
 
 const hasChristmas = fs.existsSync(christmasRoot) && fs.existsSync(christmasSrc);
 
 if (hasChristmas) {
-  fs.cpSync(christmasSrc, activeSrc, { recursive: true });
+  syncDirIncremental(christmasSrc, activeSrc);
+} else if (fs.existsSync(activeSrc)) {
+  try {
+    fs.rmSync(activeSrc, { recursive: true, force: true });
+  } catch {
+    // Ignore locked files during cleanup
+  }
 }
 
-// Generate entry wrapper for Preloader (and future overlaid components)
-const hasChristmasPreloader =
-  hasChristmas && fs.existsSync(path.join(activeSrc, 'components', 'Preloader.jsx'));
+// Generate entry wrappers for overlaid components (automatically falls back when /christmas is deleted)
+const OVERLAID_COMPONENTS = ['Preloader', 'Providers'];
 
-const preloaderBridge = hasChristmasPreloader
-  ? `export { default } from './src/components/Preloader.jsx';\n`
-  : `export { default } from '../components/Preloader.jsx';\n`;
+for (const name of OVERLAID_COMPONENTS) {
+  const hasChristmasOverride =
+    hasChristmas && fs.existsSync(path.join(activeSrc, 'components', `${name}.jsx`));
 
-fs.writeFileSync(path.join(activeDir, 'Preloader.jsx'), preloaderBridge, 'utf8');
+  const bridgeContent = hasChristmasOverride
+    ? `export { default } from './src/components/${name}.jsx';\n`
+    : `export { default } from '../components/${name}.jsx';\n`;
+
+  const bridgePath = path.join(activeDir, `${name}.jsx`);
+  if (!fs.existsSync(bridgePath) || fs.readFileSync(bridgePath, 'utf8') !== bridgeContent) {
+    fs.writeFileSync(bridgePath, bridgeContent, 'utf8');
+  }
+}
 
 console.log(
   hasChristmas
     ? '[christmas-overlay] Active: synced /christmas/src -> frontend/.christmas'
     : '[christmas-overlay] Inactive (/christmas not found): using original frontend components'
 );
-

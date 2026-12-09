@@ -13,7 +13,7 @@
   pointer-events: none !important;
 }
 
-/* ── Wrapper (same background, higher z-index over widgets) ─ */
+/* ── Wrapper (deep midnight base, higher z-index over widgets) ─ */
 .preloader {
   position: fixed;
   top: 0;
@@ -23,7 +23,7 @@
   min-height: 100vh;
   margin: 0;
   padding: 0;
-  background: linear-gradient(135deg, #111111 0%, #3a0000 100%);
+  background: linear-gradient(180deg, #02050e 0%, #050d1d 55%, #030712 100%);
   z-index: 9999999;
   display: flex;
   align-items: center;
@@ -97,10 +97,10 @@
 .progressFill {
   width: 0%;
   height: 100%;
-  background: linear-gradient(90deg, rgba(255,255,255,0.4), #ffffff);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.65), #f4dcaf);
   border-radius: 4px;
   position: relative;
-  box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 6px rgba(244, 220, 175, 0.25);
 }
 
 .progressFill::after {
@@ -112,7 +112,7 @@
   height: 8px;
   background-color: #ffffff;
   border-radius: 50%;
-  box-shadow: 0 0 12px #ffffff;
+  box-shadow: 0 0 6px rgba(244, 220, 175, 0.45);
 }
 
 .progressText {
@@ -120,7 +120,7 @@
   font-size: 1.1rem;
   font-weight: 400;
   letter-spacing: 2px;
-  color: #ffffff;
+  color: #f4dcaf;
   min-width: 45px;
   text-align: right;
 }
@@ -146,11 +146,11 @@
   top: 0;
   width:  clamp(16px, 3vw, 26px);
   height: 100%;
-  background: #ffffff;
+  background: #f4dcaf;
   border-radius: 3px;
   box-shadow:
-    0 0 18px 4px  rgba(255, 255, 255, 0.22),
-    0 0 60px 12px rgba(255, 255, 255, 0.08);
+    0 4px 16px rgba(4, 10, 24, 0.45),
+    0 0 10px rgba(244, 220, 175, 0.14);
 }
 
 .horizBar {
@@ -159,11 +159,11 @@
   left: 0;
   width:  100%;
   height: clamp(16px, 3vw, 26px);
-  background: #ffffff;
+  background: #f4dcaf;
   border-radius: 3px;
   box-shadow:
-    0 0 18px 4px  rgba(255, 255, 255, 0.22),
-    0 0 60px 12px rgba(255, 255, 255, 0.08);
+    0 4px 16px rgba(4, 10, 24, 0.45),
+    0 0 10px rgba(244, 220, 175, 0.14);
 }
 
 .crossGlow {
@@ -176,8 +176,9 @@
   background: radial-gradient(
     circle,
     rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 210, 160, 0.10) 40%,
-    transparent 72%
+    rgba(244, 220, 175, 0.14) 38%,
+    rgba(230, 198, 143, 0.06) 58%,
+    transparent 74%
   );
   filter: blur(18px);
   z-index: 7;
@@ -197,6 +198,72 @@
   overflow: hidden;
 }
 
+/* ── Lowest-level Blue Winter Background Image ───────────── */
+.preloaderBgWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.preloaderBgImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+  display: block;
+  opacity: 0.30;
+  filter: brightness(0.84) contrast(1.08) saturate(1.02);
+  user-select: none;
+}
+
+.preloaderBlackDepth {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 68% 64% at 50% 48%, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.38) 64%, rgba(0, 0, 0, 0.64) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.12) 40%, rgba(0, 0, 0, 0.16) 78%, rgba(0, 0, 0, 0.44) 100%);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.preloaderBurgundyBlend {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 64% 56% at 50% 48%,
+    rgba(244, 220, 175, 0.04) 0%,
+    rgba(255, 255, 255, 0.02) 48%,
+    transparent 80%
+  );
+  mix-blend-mode: screen;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.preloaderWhiteFrost {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 62% 54% at 50% 46%, rgba(255, 255, 255, 0.05) 0%, rgba(224, 240, 255, 0.025) 52%, transparent 82%),
+    linear-gradient(180deg, rgba(240, 248, 255, 0.01) 0%, rgba(235, 246, 255, 0.03) 64%, rgba(240, 248, 255, 0.06) 100%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.preloaderBgVignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 72% 68% at 50% 48%,
+    rgba(2, 6, 18, 0.18) 0%,
+    rgba(2, 6, 18, 0.38) 66%,
+    rgba(1, 4, 12, 0.58) 100%
+  );
+  pointer-events: none;
+}
+
 /* ── Top-left & Top-right Pine Garlands & Baubles ────────── */
 .cornerDecor {
   position: absolute;
@@ -211,7 +278,7 @@
   content: '';
   position: absolute;
   inset: -10px -10px -24px -10px;
-  background: radial-gradient(ellipse at 32% 22%, rgba(255, 196, 110, 0.14) 0%, rgba(120, 18, 18, 0.06) 45%, transparent 72%);
+  background: radial-gradient(ellipse at 32% 22%, rgba(210, 232, 255, 0.12) 0%, rgba(45, 95, 165, 0.08) 45%, transparent 72%);
   pointer-events: none;
   z-index: -1;
 }
@@ -293,7 +360,7 @@
   opacity: 0;
   will-change: transform, opacity;
   animation: xmasSnowFall 9s linear infinite;
-  filter: drop-shadow(0 0 6px rgba(255, 220, 210, 0.3));
+  filter: drop-shadow(0 0 6px rgba(205, 232, 255, 0.42));
 }
 
 .snowDot {
@@ -302,7 +369,7 @@
   opacity: 0;
   border-radius: 50%;
   will-change: transform, opacity;
-  background: radial-gradient(circle, rgba(255, 246, 242, 0.95) 0%, rgba(255, 215, 205, 0.35) 65%, transparent 100%);
+  background: radial-gradient(circle, rgba(244, 250, 255, 0.96) 0%, rgba(180, 220, 255, 0.42) 65%, transparent 100%);
   animation: xmasDotFall 7.5s linear infinite;
 }
 
@@ -370,6 +437,7 @@
   width: 100%;
   height: clamp(95px, 18vh, 175px);
   display: block;
+  opacity: 0.72;
   z-index: 1;
 }
 
@@ -385,7 +453,7 @@
   object-position: left bottom;
   user-select: none;
   z-index: 2;
-  filter: brightness(0.90) contrast(1.05) sepia(0.14) saturate(1.08);
+  filter: brightness(0.95) contrast(1.04) saturate(0.92) drop-shadow(0 4px 16px rgba(10, 24, 52, 0.45));
   -webkit-mask-image: radial-gradient(ellipse 96% 96% at 46% 62%, #000 68%, transparent 100%);
   mask-image: radial-gradient(ellipse 96% 96% at 46% 62%, #000 68%, transparent 100%);
 }
@@ -402,7 +470,7 @@
   object-position: right bottom;
   user-select: none;
   z-index: 2;
-  filter: brightness(0.89) contrast(1.05) sepia(0.16) saturate(1.08);
+  filter: brightness(0.94) contrast(1.04) saturate(0.92) drop-shadow(0 4px 16px rgba(10, 24, 52, 0.45));
   -webkit-mask-image: radial-gradient(ellipse 96% 96% at 54% 62%, #000 68%, transparent 100%);
   mask-image: radial-gradient(ellipse 96% 96% at 54% 62%, #000 68%, transparent 100%);
 }

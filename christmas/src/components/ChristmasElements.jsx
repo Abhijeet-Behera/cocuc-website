@@ -1,6 +1,7 @@
 'use client'
 
 import { AMBIENT_SNOWFLAKES, SNOW_BOKEH_DOTS } from '../assets/christmasConfig'
+import preloaderBgImg from '../images/preloader_bg.png'
 import pineGarlandImg from '../images/pine-garland.svg'
 import redBaubleImg from '../images/red-bauble.svg'
 import churchHillImg from '../images/church-hill.svg'
@@ -112,51 +113,51 @@ function BottomLandscape() {
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          {/* Soft frosty-crimson mountain mist */}
+          {/* Soft frosty midnight-blue mountain mist (translucent so bg reflection peeks through) */}
           <linearGradient id="xmas-mtn-far" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#420a0a" stopOpacity="0.65" />
-            <stop offset="55%" stopColor="#260404" stopOpacity="0.88" />
-            <stop offset="100%" stopColor="#140202" stopOpacity="0.98" />
+            <stop offset="0%" stopColor="#1c3b6e" stopOpacity="0.34" />
+            <stop offset="55%" stopColor="#0f2347" stopOpacity="0.52" />
+            <stop offset="100%" stopColor="#08152e" stopOpacity="0.68" />
           </linearGradient>
 
-          {/* Mid rolling snow-dusted ridge with subtle moonlit highlight */}
+          {/* Mid rolling snow-dusted ridge with moonlit icy-blue highlight */}
           <linearGradient id="xmas-hill-back" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#8e3b3b" stopOpacity="0.85" />
-            <stop offset="35%" stopColor="#5c1717" stopOpacity="0.96" />
-            <stop offset="100%" stopColor="#480e0e" />
+            <stop offset="0%" stopColor="#7298c4" stopOpacity="0.46" />
+            <stop offset="38%" stopColor="#2e5280" stopOpacity="0.58" />
+            <stop offset="100%" stopColor="#162e52" stopOpacity="0.72" />
           </linearGradient>
 
-          {/* Foreground snow-covered land bridging church and nativity manger — starts directly with blended white & red snow at bottom */}
+          {/* Foreground snow-covered land bridging church and nativity manger — translucent blue & white */}
           <linearGradient id="xmas-hill-front" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#cf7e7a" stopOpacity="1" />
-            <stop offset="35%" stopColor="#b45351" stopOpacity="1" />
-            <stop offset="75%" stopColor="#9a3a3a" stopOpacity="1" />
-            <stop offset="100%" stopColor="#8b3030" stopOpacity="1" />
+            <stop offset="0%" stopColor="#eef6ff" stopOpacity="0.54" />
+            <stop offset="32%" stopColor="#a6c4e6" stopOpacity="0.64" />
+            <stop offset="72%" stopColor="#5b84b0" stopOpacity="0.76" />
+            <stop offset="100%" stopColor="#32557d" stopOpacity="0.86" />
           </linearGradient>
 
-          {/* Soft snowy crest sheen */}
+          {/* Soft white snowy crest sheen */}
           <linearGradient id="xmas-snow-crest" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#f2b5b0" stopOpacity="0.44" />
-            <stop offset="28%" stopColor="#d88480" stopOpacity="0.30" />
-            <stop offset="50%" stopColor="#c06662" stopOpacity="0.22" />
-            <stop offset="72%" stopColor="#d88480" stopOpacity="0.30" />
-            <stop offset="100%" stopColor="#f2b5b0" stopOpacity="0.44" />
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.78" />
+            <stop offset="28%" stopColor="#e6f2ff" stopOpacity="0.58" />
+            <stop offset="50%" stopColor="#cfe4fa" stopOpacity="0.46" />
+            <stop offset="72%" stopColor="#e6f2ff" stopOpacity="0.58" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0.78" />
           </linearGradient>
 
           <radialGradient id="xmas-left-warmth" cx="50%" cy="60%" r="50%">
-            <stop offset="0%" stopColor="#ffaa4c" stopOpacity="0.22" />
-            <stop offset="60%" stopColor="#992218" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#3a0000" stopOpacity="0" />
+            <stop offset="0%" stopColor="#cfe7ff" stopOpacity="0.22" />
+            <stop offset="60%" stopColor="#4676b2" stopOpacity="0.10" />
+            <stop offset="100%" stopColor="#081428" stopOpacity="0" />
           </radialGradient>
 
           <radialGradient id="xmas-right-warmth" cx="50%" cy="60%" r="50%">
-            <stop offset="0%" stopColor="#ffb85c" stopOpacity="0.24" />
-            <stop offset="60%" stopColor="#992218" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#3a0000" stopOpacity="0" />
+            <stop offset="0%" stopColor="#dceeff" stopOpacity="0.24" />
+            <stop offset="60%" stopColor="#4676b2" stopOpacity="0.10" />
+            <stop offset="100%" stopColor="#081428" stopOpacity="0" />
           </radialGradient>
         </defs>
 
-        {/* Subtle warm atmospheric glow behind church & manger */}
+        {/* Subtle frosted atmospheric glow behind church & manger */}
         <ellipse cx="170" cy="145" rx="220" ry="85" fill="url(#xmas-left-warmth)" />
         <ellipse cx="1270" cy="145" rx="220" ry="85" fill="url(#xmas-right-warmth)" />
 
@@ -167,7 +168,7 @@ function BottomLandscape() {
         />
 
         {/* Distant dark pine tree silhouettes bridging the slopes */}
-        <g fill="#190303" opacity="0.82">
+        <g fill="#08162b" opacity="0.54">
           <polygon points="315,152 328,108 341,152" />
           <polygon points="335,155 346,120 357,155" />
           <polygon points="365,158 374,130 383,158" />
@@ -213,7 +214,7 @@ function BottomLandscape() {
         className={styles.mangerSvg}
       />
 
-      {/* Foreground white-and-red snow veil that blends church & manger snow bases smoothly */}
+      {/* Foreground white-and-blue snow mist veil that blends church & manger bases smoothly */}
       <svg
         className={styles.snowBlendVeil}
         viewBox="0 0 1440 80"
@@ -223,10 +224,10 @@ function BottomLandscape() {
       >
         <defs>
           <linearGradient id="xmas-veil-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#c97470" stopOpacity="0" />
-            <stop offset="35%" stopColor="#ae4c4a" stopOpacity="0.48" />
-            <stop offset="75%" stopColor="#943535" stopOpacity="0.88" />
-            <stop offset="100%" stopColor="#8a2e2e" stopOpacity="1" />
+            <stop offset="0%" stopColor="#eef6ff" stopOpacity="0" />
+            <stop offset="38%" stopColor="#cce2f8" stopOpacity="0.28" />
+            <stop offset="75%" stopColor="#7da3cd" stopOpacity="0.54" />
+            <stop offset="100%" stopColor="#385b84" stopOpacity="0.72" />
           </linearGradient>
         </defs>
         <path
@@ -241,6 +242,19 @@ function BottomLandscape() {
 export default function ChristmasElements() {
   return (
     <div className={styles.christmasLayer} aria-hidden="true">
+      {/* Lowest-level midnight winter background image with black, burgundy & white frost blend */}
+      <div className={styles.preloaderBgWrap}>
+        <img
+          src={resolveSrc(preloaderBgImg)}
+          alt=""
+          draggable={false}
+          className={styles.preloaderBgImg}
+        />
+        <div className={styles.preloaderBlackDepth} />
+        <div className={styles.preloaderBurgundyBlend} />
+        <div className={styles.preloaderWhiteFrost} />
+        <div className={styles.preloaderBgVignette} />
+      </div>
       <AmbientSnowflakes />
       <PineGarlandCorner side="left" />
       <PineGarlandCorner side="right" />

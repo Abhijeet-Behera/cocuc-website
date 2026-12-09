@@ -1,7 +1,7 @@
 import './globals.css'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
-import Providers from '@/components/Providers'
+import Providers from '../.christmas/Providers'
 import Preloader from '../.christmas/Preloader'
 import ErrorLogger from '@/components/ErrorLogger'
 import PrivacyBanner from '@/components/PrivacyBanner'

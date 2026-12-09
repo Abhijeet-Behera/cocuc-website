@@ -82,7 +82,7 @@ export default function Preloader() {
     gsap.set(horizBarRef.current,   { scaleX: 0, transformOrigin: 'center center', yPercent: -50 })
     gsap.set(crossGlowRef.current,  { xPercent: -50, yPercent: -50, opacity: 0, scale: 0.6 })
 
-    // ── PHASE 1: Words pop in + red wobble + white settle ────────────────────
+    // ── PHASE 1: Words pop in (white) + settle to warm golden (#f2e0d0) ────
     // stagger = 0.65s | pop 0.55s | elastic 0.9s
     // Word 0: @0.10 → done ~1.70
     // Word 1: @0.75 → done ~2.35
@@ -94,9 +94,9 @@ export default function Preloader() {
       const disAt = popAt + 0.55
       const elAt  = disAt + 0.15
 
-      tl.to(line, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: 'back.out(1.4)' }, popAt)
-      tl.to(line, { yPercent: targetYPercents[i], scaleX: 1.6, scaleY: 1.2, skewX: 12, color: '#ff3333', duration: 0.15, ease: 'power2.in' }, disAt)
-      tl.to(line, { scaleX: 1.3, scaleY: 1.3, skewX: 0, color: '#ffffff', duration: 0.9, ease: 'elastic.out(1, 0.55)' }, elAt)
+      tl.to(line, { opacity: 1, y: 0, scale: 1, color: '#ffffff', duration: 0.55, ease: 'back.out(1.4)' }, popAt)
+      tl.to(line, { yPercent: targetYPercents[i], scaleX: 1.6, scaleY: 1.2, skewX: 12, color: '#ffffff', duration: 0.15, ease: 'power2.in' }, disAt)
+      tl.to(line, { scaleX: 1.3, scaleY: 1.3, skewX: 0, color: '#f4dcaf', duration: 0.9, ease: 'elastic.out(1, 0.55)' }, elAt)
     })
 
     // ── PHASE 2: All words converge & vanish (@3.05) ─────────────────────────
@@ -145,8 +145,8 @@ export default function Preloader() {
     }, 4.73)
 
     tl.to(crossGlowRef.current, {
-      scale: 3.5,
-      opacity: 0.9,
+      scale: 2.6,
+      opacity: 0.55,
       duration: 0.35,
       ease: 'power2.out'
     }, 4.65)

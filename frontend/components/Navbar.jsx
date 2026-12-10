@@ -17,8 +17,11 @@ export default function Navbar() {
   const menuRef = useRef(null)
   const pathname = usePathname()
 
-  const isHome = pathname === '/'
-  const isNavSolid = !isHome || scrolled || mobileMenuOpen
+  const isTransparentHeroPage =
+    pathname === '/' ||
+    pathname === '/christmas-story' ||
+    pathname === '/christmas-story/'
+  const isNavSolid = !isTransparentHeroPage || scrolled || mobileMenuOpen
 
   useEffect(() => {
     const handleScroll = () => {
@@ -201,6 +204,7 @@ export default function Navbar() {
               Speaking Arrangements
             </NavLink>
             <NavLink href="/#blog" scrolled={isNavSolid} onClick={() => setMobileMenuOpen(false)}>Blog</NavLink>
+            <NavLink href="/christmas-story" scrolled={isNavSolid} onClick={() => setMobileMenuOpen(false)}>Christmas Story</NavLink>
           </div>
 
           {/* ── Socials + Admin ── */}

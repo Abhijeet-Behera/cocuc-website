@@ -93,6 +93,8 @@ export default function Footer() {
 
             <li><Link href="/about/service-times" className={styles.footerLink}>Timings</Link></li>
 
+            <li><Link href="/christmas-story" className={styles.footerLink}>Christmas Story</Link></li>
+
             <li><Link href="/contact-us" className={styles.footerLink}>Contact Us</Link></li>
           </ul>
         </div>

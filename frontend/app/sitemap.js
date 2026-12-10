@@ -12,6 +12,7 @@ export default function sitemap() {
     '/timings',
     '/prayer',
     '/gallery',
+    '/christmas-story',
     '/pastors-note',
     '/feedback',
     '/privacy-policy',

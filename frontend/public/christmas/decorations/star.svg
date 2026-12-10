@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <radialGradient id="starHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F6D88C" stop-opacity="0.95" />
+      <stop offset="35%" stop-color="#D5AD62" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#D5AD62" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="starBeam" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF5D6" />
+      <stop offset="50%" stop-color="#D5AD62" />
+      <stop offset="100%" stop-color="#B69A76" />
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="52" fill="url(#starHalo)" />
+  <path d="M60 6 L64 52 L114 60 L64 68 L60 114 L56 68 L6 60 L56 52 Z" fill="url(#starBeam)" />
+  <path d="M60 28 L63 55 L90 60 L63 65 L60 92 L57 65 L30 60 L57 55 Z" fill="#FFF8E3" opacity="0.85" />
+  <path d="M60 60 L82 38 M60 60 L38 38 M60 60 L82 82 M60 60 L38 82" stroke="#F3EBDD" stroke-width="1.2" stroke-linecap="round" opacity="0.7" />
+  <circle cx="60" cy="60" r="4.5" fill="#FFFDF5" />
+</svg>

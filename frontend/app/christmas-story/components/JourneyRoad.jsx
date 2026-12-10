@@ -7,18 +7,21 @@ import styles from '../christmasStory.module.css'
 
 /**
  * Builds ONE single continuous wide sweeping hairpin S-curve SVG path
- * AND computes the exact normalized path-length checkpoint (0..1) for every
- * interior story node so card animations trigger the instant the glowing path
- * crosses each checkpoint.
+ * AND samples a monotonic (y -> cumulativeArcLength) lookup table so the
+ * golden starlight trail and shooting star stay locked to the exact vertical
+ * center of the viewport at every chapter node (01..07) and continue all the
+ * way down into the exact center of the Conclusion's Bethlehem Star.
  */
 function buildSweepingRoadGeometry(points) {
-  if (points.length < 2) return { d: '', nodeCheckpoints: [] }
+  if (points.length < 2) {
+    return { d: '', samples: [], totalLength: 0 }
+  }
 
   let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`
-  const segmentLengths = []
+  const samples = [{ y: points[0].y, len: 0 }]
+  let cumulativeLen = 0
 
-  const sampleCubicLength = (p0, cp1, cp2, p1, steps = 20) => {
-    let len = 0
+  const sampleCubicSegment = (p0, cp1, cp2, p1, steps = 28) => {
     let prevX = p0.x
     let prevY = p0.y
     for (let s = 1; s <= steps; s++) {
@@ -34,11 +37,11 @@ function buildSweepingRoadGeometry(points) {
         3 * mt * mt * t * cp1.y +
         3 * mt * t * t * cp2.y +
         t * t * t * p1.y
-      len += Math.hypot(x - prevX, y - prevY)
+      cumulativeLen += Math.hypot(x - prevX, y - prevY)
+      samples.push({ y, len: cumulativeLen })
       prevX = x
       prevY = y
     }
-    return len
   }
 
   for (let i = 0; i < points.length - 1; i++) {
@@ -54,9 +57,9 @@ function buildSweepingRoadGeometry(points) {
       cp1 = { x: p0.x, y: p0.y + dy * 0.52 }
       cp2 = { x: p1.x, y: p1.y - dy * 0.44 }
     } else if (i === points.length - 2) {
-      // Smooth concluding exit flowing from final chapter node into the conclusion
-      cp1 = { x: p0.x, y: p0.y + dy * 0.45 }
-      cp2 = { x: p1.x, y: p1.y - dy * 0.45 }
+      // Graceful final descent from Chapter 07 straight down into the Bethlehem Star
+      cp1 = { x: p0.x, y: p0.y + dy * 0.48 }
+      cp2 = { x: p1.x, y: p1.y - dy * 0.48 }
     } else {
       // Wide sweeping hairpin switchback across the full width between alternating outer bends
       const k = 0.62
@@ -65,20 +68,40 @@ function buildSweepingRoadGeometry(points) {
     }
 
     d += ` C ${cp1.x.toFixed(1)} ${cp1.y.toFixed(1)}, ${cp2.x.toFixed(1)} ${cp2.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`
-    segmentLengths.push(sampleCubicLength(p0, cp1, cp2, p1))
+    sampleCubicSegment(p0, cp1, cp2, p1)
   }
 
-  const totalLen = segmentLengths.reduce((sum, l) => sum + l, 0) || 1
-  const nodeCheckpoints = []
-  let cumulative = 0
+  return { d, samples, totalLength: cumulativeLen || 1 }
+}
 
-  // Interior points [1 .. points.length - 2] correspond to story chapters 0..6
-  for (let i = 0; i < segmentLengths.length - 1; i++) {
-    cumulative += segmentLengths[i]
-    nodeCheckpoints.push(cumulative / totalLen)
+/**
+ * Given a vertical Y coordinate inside the journey canvas, binary-searches
+ * the sampled cubic-Bezier path to return the exact normalized arc-length
+ * progress (0..1) where the sweeping road crosses that vertical Y coordinate.
+ */
+function mapVerticalYToArcFraction(samples, totalLength, targetY) {
+  if (!samples.length || totalLength <= 0) return 0
+  if (targetY <= samples[0].y) return 0
+  const last = samples[samples.length - 1]
+  if (targetY >= last.y) return 1
+
+  let lo = 0
+  let hi = samples.length - 1
+  while (lo + 1 < hi) {
+    const mid = (lo + hi) >> 1
+    if (samples[mid].y <= targetY) {
+      lo = mid
+    } else {
+      hi = mid
+    }
   }
 
-  return { d, nodeCheckpoints }
+  const a = samples[lo]
+  const b = samples[hi]
+  const span = b.y - a.y
+  const frac = span > 0 ? (targetY - a.y) / span : 0
+  const exactLen = a.len + frac * (b.len - a.len)
+  return Math.max(0, Math.min(1, exactLen / totalLength))
 }
 
 // Alternating outer bends: Ch1 Right -> Ch2 Left -> Ch3 Right -> Ch4 Left -> Ch5 Right -> Ch6 Left -> Ch7 Center
@@ -87,19 +110,23 @@ const BEND_SIDES = ['right', 'left', 'right', 'left', 'right', 'left', 'center']
 export default function JourneyRoad({
   containerRef,
   chapterRefs,
+  conclusionStarRef,
   chapters,
   activeChapter,
   maxReachedChapter,
-  scrollProgress,
+  viewportCenterY,
   onSelectChapter,
-  onCheckpointsComputed,
+  onMetricsComputed,
 }) {
   const prefersReducedMotion = useReducedMotion()
   const pathRef = useRef(null)
   const travellerGroupRef = useRef(null)
+  const wakePathRef = useRef(null)
   const [geometry, setGeometry] = useState({
     width: 1280,
-    height: 5200,
+    journeyHeight: 5200,
+    svgHeight: 5500,
+    starY: 5350,
     isMobile: false,
     nodes: [],
     pathPoints: [],
@@ -117,11 +144,11 @@ export default function JourneyRoad({
       frameId = requestAnimationFrame(() => {
         const containerRect = container.getBoundingClientRect()
         const width = Math.max(1, container.clientWidth)
-        const height = Math.max(1, container.scrollHeight)
+        // Use offsetHeight (not scrollHeight) so the overflowing roadLayer never inflates journeyHeight
+        const journeyHeight = Math.max(1, container.offsetHeight)
         const isMobile = width < 768
         const isDesktop = width >= 1024
 
-        // Compute outer left & right bend apex X coordinates cleanly framing the chapters
         let leftX = isMobile ? 26 : 38
         let rightX = isMobile ? width - 26 : width - 38
 
@@ -131,7 +158,6 @@ export default function JourneyRoad({
             const chRect = firstChapterEl.getBoundingClientRect()
             const chLeft = chRect.left - containerRect.left
             const chRight = chRect.right - containerRect.left
-            // Symmetrically frame the alternating chapter edges on both flanks
             leftX = Math.max(40, chLeft - 38)
             rightX = Math.min(width - 40, chRight + 38)
           } else {
@@ -145,19 +171,17 @@ export default function JourneyRoad({
         const nodes = chapters.map((chapter, idx) => {
           const el = chapterRefs.current[idx]
           const side = BEND_SIDES[idx % BEND_SIDES.length]
-          let y = ((idx + 1) / (chapters.length + 1)) * height
+          let y = ((idx + 1) / (chapters.length + 1)) * journeyHeight
 
           if (el) {
             const elRect = el.getBoundingClientRect()
             const relTop = elRect.top - containerRect.top
             if (isMobile) {
-              // On mobile, place each bend apex cleanly in the open seam right above each chapter
               y = Math.max(48, relTop - 16)
             } else if (chapter.layout === 'concluding') {
-              // Crown node right above Chapter 07's grand concluding illustration
               y = relTop + 14
             } else {
-              y = relTop + elRect.height * 0.48
+              y = relTop + elRect.height * 0.5
             }
           }
 
@@ -167,12 +191,31 @@ export default function JourneyRoad({
           return { x, y, side, chapter }
         })
 
+        // End the path cleanly near the top edge of the Bethlehem Star (never overlapping the star)
+        let endPoint = { x: centerX, y: journeyHeight }
+        let starCenterY = journeyHeight + 48
+        const starEl = conclusionStarRef?.current
+        if (starEl) {
+          const starRect = starEl.getBoundingClientRect()
+          if (starRect.width > 0 && starRect.height > 0) {
+            const starX = starRect.left - containerRect.left + starRect.width / 2
+            starCenterY = starRect.top - containerRect.top + starRect.height / 2
+            const stopBeforeStar = Math.max(starRect.height * 0.65, 48)
+            endPoint = {
+              x: starX,
+              y: Math.max(journeyHeight - 32, starCenterY - stopBeforeStar),
+            }
+          }
+        }
+
+        const svgHeight = Math.max(journeyHeight, Math.ceil(endPoint.y + 16))
         const startPoint = { x: centerX, y: 0 }
-        const endPoint = { x: centerX, y: height }
 
         setGeometry({
           width,
-          height,
+          journeyHeight,
+          svgHeight,
+          starY: endPoint.y,
           isMobile,
           nodes,
           pathPoints: [
@@ -191,6 +234,9 @@ export default function JourneyRoad({
     chapterRefs.current.forEach((el) => {
       if (el) ro.observe(el)
     })
+    if (conclusionStarRef?.current) {
+      ro.observe(conclusionStarRef.current)
+    }
 
     window.addEventListener('resize', measure, { passive: true })
 
@@ -199,18 +245,22 @@ export default function JourneyRoad({
       ro.disconnect()
       window.removeEventListener('resize', measure)
     }
-  }, [containerRef, chapterRefs, chapters])
+  }, [containerRef, chapterRefs, conclusionStarRef, chapters])
 
-  const { d: pathData, nodeCheckpoints } = useMemo(
+  const { d: pathData, samples, totalLength } = useMemo(
     () => buildSweepingRoadGeometry(geometry.pathPoints),
     [geometry.pathPoints]
   )
 
+  // Report exact pixel Y positions for every chapter node and the Conclusion star
   useEffect(() => {
-    if (onCheckpointsComputed && nodeCheckpoints.length > 0) {
-      onCheckpointsComputed(nodeCheckpoints)
+    if (onMetricsComputed && geometry.nodes.length > 0) {
+      onMetricsComputed({
+        nodeYs: geometry.nodes.map((n) => n.y),
+        starY: geometry.starY,
+      })
     }
-  }, [nodeCheckpoints, onCheckpointsComputed])
+  }, [geometry.nodes, geometry.starY, onMetricsComputed])
 
   useEffect(() => {
     if (pathRef.current && pathData) {
@@ -222,37 +272,67 @@ export default function JourneyRoad({
     }
   }, [pathData])
 
-  const clampedProgress = Math.max(0, Math.min(1, scrollProgress))
-  const dashOffset = pathLength > 0 ? pathLength * (1 - clampedProgress) : 0
+  // Map current viewport-center Y directly to exact SVG arc-length progress
+  const arcProgress = useMemo(
+    () => mapVerticalYToArcFraction(samples, totalLength, viewportCenterY),
+    [samples, totalLength, viewportCenterY]
+  )
 
-  // Smoothly move the golden lantern orb along the sweeping SVG road
+  const dashOffset = pathLength > 0 ? pathLength * (1 - arcProgress) : 0
+
+  // Smoothly move & rotate the shooting star along the sweeping SVG road
+  // all the way into the Conclusion's Bethlehem Star, fading gracefully as it merges
   useEffect(() => {
     const groupEl = travellerGroupRef.current
     const pathEl = pathRef.current
+    const wakeEl = wakePathRef.current
     if (!groupEl) return
 
     if (
       !pathEl ||
       pathLength <= 0 ||
       prefersReducedMotion ||
-      clampedProgress <= 0.005 ||
-      clampedProgress >= 0.995
+      arcProgress <= 0.004
     ) {
       groupEl.style.opacity = '0'
+      if (wakeEl) wakeEl.style.opacity = '0'
       return
     }
 
     try {
-      const pt = pathEl.getPointAtLength(pathLength * clampedProgress)
+      const dist = pathLength * arcProgress
+      const pt = pathEl.getPointAtLength(dist)
+      const ptBehind = pathEl.getPointAtLength(Math.max(0, dist - 4))
+      const ptAhead = pathEl.getPointAtLength(Math.min(pathLength, dist + 4))
+      const angleDeg =
+        (Math.atan2(ptAhead.y - ptBehind.y, ptAhead.x - ptBehind.x) * 180) /
+        Math.PI
+      const starScale = geometry.isMobile ? 0.68 : 1
+
+      // Smoothly fade the shooting star out over the final ~95px as it approaches the Bethlehem Star
+      const distToEnd = Math.max(0, geometry.starY - pt.y)
+      const approachFade = Math.max(0, Math.min(1, distToEnd / 95))
+
       groupEl.setAttribute(
         'transform',
-        `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`
+        `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angleDeg.toFixed(1)}) scale(${starScale})`
       )
-      groupEl.style.opacity = '1'
+      groupEl.style.opacity = approachFade.toFixed(3)
+
+      if (wakeEl) {
+        const wakeLen = geometry.isMobile ? 75 : 135
+        wakeEl.setAttribute(
+          'stroke-dasharray',
+          `${wakeLen} ${pathLength.toFixed(1)}`
+        )
+        wakeEl.setAttribute('stroke-dashoffset', `${(wakeLen - dist).toFixed(1)}`)
+        wakeEl.style.opacity = (0.92 * approachFade).toFixed(3)
+      }
     } catch {
       groupEl.style.opacity = '0'
+      if (wakeEl) wakeEl.style.opacity = '0'
     }
-  }, [clampedProgress, pathLength, prefersReducedMotion])
+  }, [arcProgress, pathLength, prefersReducedMotion, geometry.isMobile, geometry.starY])
 
   const outerEmbankmentWidth = geometry.isMobile ? 22 : 46
   const dirtRoadWidth = geometry.isMobile ? 14 : 32
@@ -260,14 +340,25 @@ export default function JourneyRoad({
   const centerDashWidth = geometry.isMobile ? 1.5 : 2.2
   const goldGlowWidth = geometry.isMobile ? 4 : 7.5
 
+  // Pixel-accurate fade boundaries (userSpaceOnUse) so the dirt road dissolves
+  // before the Conclusion and the golden starlight trail tapers off right near the star
+  const dirtFadeStartY = Math.max(120, geometry.journeyHeight - 210)
+  const dirtFadeEndY = Math.max(dirtFadeStartY + 40, geometry.journeyHeight - 36)
+  const trailFadeStartY = Math.max(dirtFadeStartY, geometry.starY - 120)
+  const trailFadeEndY = Math.max(trailFadeStartY + 24, geometry.starY - 4)
+
   return (
     <>
-      {/* Continuous sweeping S-curve dirt-road SVG */}
-      <div className={styles.roadLayer} aria-hidden="true">
+      {/* Continuous sweeping S-curve dirt road + starlight trail extending to the Bethlehem Star */}
+      <div
+        className={styles.roadLayer}
+        style={{ height: `${geometry.svgHeight}px` }}
+        aria-hidden="true"
+      >
         {pathData && (
           <svg
             className={styles.roadSvg}
-            viewBox={`0 0 ${geometry.width} ${geometry.height}`}
+            viewBox={`0 0 ${geometry.width} ${geometry.svgHeight}`}
             preserveAspectRatio="none"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
@@ -288,15 +379,36 @@ export default function JourneyRoad({
               <linearGradient id="goldenJourneyLight" x1="0%" y1="0%" x2="0%" y2="100%">
                 <stop offset="0%" stopColor="#D5AD62" stopOpacity="0.86" />
                 <stop offset="50%" stopColor="#F2D48F" stopOpacity="0.98" />
-                <stop offset="100%" stopColor="#D5AD62" stopOpacity="0.9" />
+                <stop offset="100%" stopColor="#FFF5D4" stopOpacity="0.95" />
               </linearGradient>
 
-              <radialGradient id="lanternOrbGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#FFF9E6" stopOpacity="1" />
-                <stop offset="35%" stopColor="#F2D48F" stopOpacity="0.88" />
-                <stop offset="70%" stopColor="#D5AD62" stopOpacity="0.3" />
+              <radialGradient id="shootingStarCorona" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
+                <stop offset="28%" stopColor="#FFF7D6" stopOpacity="0.92" />
+                <stop offset="58%" stopColor="#F2D48F" stopOpacity="0.42" />
                 <stop offset="100%" stopColor="#D5AD62" stopOpacity="0" />
               </radialGradient>
+
+              <linearGradient id="shootingStarTail" x1="100%" y1="50%" x2="0%" y2="50%">
+                <stop offset="0%" stopColor="#FFFDF5" stopOpacity="0.95" />
+                <stop offset="22%" stopColor="#F6DC97" stopOpacity="0.78" />
+                <stop offset="62%" stopColor="#D5AD62" stopOpacity="0.32" />
+                <stop offset="100%" stopColor="#D5AD62" stopOpacity="0" />
+              </linearGradient>
+
+              <linearGradient id="shootingStarCoreStreak" x1="100%" y1="50%" x2="0%" y2="50%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
+                <stop offset="40%" stopColor="#FFF5D1" stopOpacity="0.7" />
+                <stop offset="100%" stopColor="#F2D48F" stopOpacity="0" />
+              </linearGradient>
+
+              <filter id="starHeadGlow" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="3.2" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
 
               <filter id="roadSoftGlow" x="-15%" y="-5%" width="130%" height="110%">
                 <feGaussianBlur stdDeviation="4.5" result="blur" />
@@ -305,61 +417,138 @@ export default function JourneyRoad({
                   <feMergeNode in="SourceGraphic" />
                 </feMerge>
               </filter>
+
+              {/* Mask 1: Dirt road dissolves softly into the midnight sky before the Conclusion */}
+              <linearGradient
+                id="dirtRoadAlpha"
+                gradientUnits="userSpaceOnUse"
+                x1="0"
+                y1="0"
+                x2="0"
+                y2={geometry.svgHeight}
+              >
+                <stop offset="0%" stopColor="white" stopOpacity="0" />
+                <stop offset="2%" stopColor="white" stopOpacity="1" />
+                <stop
+                  offset={`${((dirtFadeStartY / geometry.svgHeight) * 100).toFixed(2)}%`}
+                  stopColor="white"
+                  stopOpacity="1"
+                />
+                <stop
+                  offset={`${((dirtFadeEndY / geometry.svgHeight) * 100).toFixed(2)}%`}
+                  stopColor="white"
+                  stopOpacity="0"
+                />
+                <stop offset="100%" stopColor="white" stopOpacity="0" />
+              </linearGradient>
+              <mask id="dirtRoadMask" maskUnits="userSpaceOnUse">
+                <rect
+                  x="0"
+                  y="0"
+                  width={geometry.width}
+                  height={geometry.svgHeight}
+                  fill="url(#dirtRoadAlpha)"
+                />
+              </mask>
+
+              {/* Mask 2: Golden starlight trail fades out gracefully right near the Bethlehem Star */}
+              <linearGradient
+                id="starTrailAlpha"
+                gradientUnits="userSpaceOnUse"
+                x1="0"
+                y1="0"
+                x2="0"
+                y2={geometry.svgHeight}
+              >
+                <stop offset="0%" stopColor="white" stopOpacity="0" />
+                <stop offset="2%" stopColor="white" stopOpacity="1" />
+                <stop
+                  offset={`${((trailFadeStartY / geometry.svgHeight) * 100).toFixed(2)}%`}
+                  stopColor="white"
+                  stopOpacity="1"
+                />
+                <stop
+                  offset={`${((trailFadeEndY / geometry.svgHeight) * 100).toFixed(2)}%`}
+                  stopColor="white"
+                  stopOpacity="0"
+                />
+                <stop offset="100%" stopColor="white" stopOpacity="0" />
+              </linearGradient>
+              <mask id="starTrailMask" maskUnits="userSpaceOnUse">
+                <rect
+                  x="0"
+                  y="0"
+                  width={geometry.width}
+                  height={geometry.svgHeight}
+                  fill="url(#starTrailAlpha)"
+                />
+              </mask>
             </defs>
 
-            {/* Layer 1: Dark earthy embankment shadow */}
-            <path
-              d={pathData}
-              stroke="#241D16"
-              strokeOpacity="0.65"
-              strokeWidth={outerEmbankmentWidth}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            {/* Layer 2: Wide earthy-brown dirt road */}
-            <path
-              ref={pathRef}
-              d={pathData}
-              stroke="url(#judeanDirtBase)"
-              strokeWidth={dirtRoadWidth}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            {/* Layer 3: Inner warm sandstone worn path */}
-            <path
-              d={pathData}
-              stroke="url(#sandstoneTrack)"
-              strokeWidth={innerSandstoneWidth}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            {/* Layer 4: Subtle cream/sandstone center road marking */}
-            <path
-              d={pathData}
-              stroke="#F3EBDD"
-              strokeOpacity="0.44"
-              strokeWidth={centerDashWidth}
-              strokeDasharray={geometry.isMobile ? '6 10' : '10 15'}
-              strokeLinecap="round"
-            />
-
-            {/* Layer 5: Progressive golden illumination tracing visitor progress */}
-            {pathLength > 0 && (
+            {/* Earthy Judean dirt-road layers (fade seamlessly after Chapter 07) */}
+            <g mask="url(#dirtRoadMask)">
               <path
                 d={pathData}
-                stroke="url(#goldenJourneyLight)"
-                strokeWidth={goldGlowWidth}
+                stroke="#241D16"
+                strokeOpacity="0.65"
+                strokeWidth={outerEmbankmentWidth}
                 strokeLinecap="round"
-                strokeDasharray={pathLength}
-                strokeDashoffset={dashOffset}
-                filter="url(#roadSoftGlow)"
+                strokeLinejoin="round"
               />
-            )}
 
-            {/* Layer 6: Glowing outer halos directly behind each bend apex node */}
+              <path
+                ref={pathRef}
+                d={pathData}
+                stroke="url(#judeanDirtBase)"
+                strokeWidth={dirtRoadWidth}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+
+              <path
+                d={pathData}
+                stroke="url(#sandstoneTrack)"
+                strokeWidth={innerSandstoneWidth}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+
+              <path
+                d={pathData}
+                stroke="#F3EBDD"
+                strokeOpacity="0.44"
+                strokeWidth={centerDashWidth}
+                strokeDasharray={geometry.isMobile ? '6 10' : '10 15'}
+                strokeLinecap="round"
+              />
+            </g>
+
+            {/* Golden starlight trail & curved wake continuing all the way to the Bethlehem Star */}
+            <g mask="url(#starTrailMask)">
+              {pathLength > 0 && (
+                <path
+                  d={pathData}
+                  stroke="url(#goldenJourneyLight)"
+                  strokeWidth={goldGlowWidth}
+                  strokeLinecap="round"
+                  strokeDasharray={pathLength}
+                  strokeDashoffset={dashOffset}
+                  filter="url(#roadSoftGlow)"
+                />
+              )}
+
+              <path
+                ref={wakePathRef}
+                d={pathData}
+                stroke="#FFF5D4"
+                strokeWidth={geometry.isMobile ? 3.5 : 5.5}
+                strokeLinecap="round"
+                filter="url(#roadSoftGlow)"
+                style={{ opacity: 0 }}
+              />
+            </g>
+
+            {/* Glowing outer halos directly behind each chapter bend apex node */}
             {geometry.nodes.map(({ x, y, chapter }) => {
               const isActive = chapter.index === activeChapter
               return (
@@ -376,10 +565,40 @@ export default function JourneyRoad({
               )
             })}
 
-            {/* Travelling golden lantern light gliding along the sweeping road */}
+            {/* Travelling shooting star gliding all the way until it reaches the Bethlehem Star */}
             <g ref={travellerGroupRef} style={{ opacity: 0 }}>
-              <circle r={geometry.isMobile ? 14 : 24} fill="url(#lanternOrbGlow)" />
-              <circle r={geometry.isMobile ? 3.5 : 5} fill="#FFFDF5" />
+              <path
+                d="M 2 0 L -78 -7.5 Q -42 -1.2 -78 0 Q -42 1.2 -78 7.5 Z"
+                fill="url(#shootingStarTail)"
+                opacity="0.88"
+              />
+              <path
+                d="M 1 0 L -56 -2.4 L -64 0 L -56 2.4 Z"
+                fill="url(#shootingStarCoreStreak)"
+              />
+
+              <circle cx="-18" cy="-4.5" r="1.5" fill="#FFF8DC" opacity="0.9" />
+              <circle cx="-27" cy="4.2" r="1.2" fill="#F2D48F" opacity="0.8" />
+              <circle cx="-39" cy="-2.8" r="1.1" fill="#FFFDF5" opacity="0.7" />
+              <circle cx="-50" cy="3.1" r="0.9" fill="#F2D48F" opacity="0.55" />
+              <circle cx="-62" cy="-1.4" r="0.8" fill="#FFF5D4" opacity="0.4" />
+
+              <circle r="24" fill="url(#shootingStarCorona)" />
+
+              <g filter="url(#starHeadGlow)">
+                <path
+                  d="M 0 -15 L 2.2 -2.2 L 15 0 L 2.2 2.2 L 0 15 L -2.2 2.2 L -15 0 L -2.2 -2.2 Z"
+                  fill="#FFFDF5"
+                />
+                <path
+                  d="M -7 -7 L 7 7 M 7 -7 L -7 7"
+                  stroke="#F6DC97"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                  opacity="0.85"
+                />
+                <circle r="4.2" fill="#FFFFFF" />
+              </g>
             </g>
           </svg>
         )}

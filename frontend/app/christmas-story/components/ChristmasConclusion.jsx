@@ -8,7 +8,11 @@ import { CHRISTMAS_ASSETS, CONCLUSION_CONTENT } from '@/data/christmasStory'
 import CinematicPhoto from './CinematicPhoto'
 import styles from '../christmasStory.module.css'
 
-export default function ChristmasConclusion({ sectionRef }) {
+export default function ChristmasConclusion({
+  sectionRef,
+  starRef,
+  isStarReached = false,
+}) {
   const prefersReducedMotion = useReducedMotion()
 
   const reveal = (delay = 0) =>
@@ -42,15 +46,24 @@ export default function ChristmasConclusion({ sectionRef }) {
       </div>
 
       <div className={styles.conclusionInner}>
-        <motion.div {...reveal(0.04)} aria-hidden="true">
-          <Image
-            src={CHRISTMAS_ASSETS.decorations.star}
-            alt=""
-            width={62}
-            height={62}
-            className={styles.heroStarIcon}
-          />
-        </motion.div>
+        <div
+          ref={starRef}
+          className={`${styles.conclusionStarAnchor} ${
+            isStarReached ? styles.conclusionStarLit : ''
+          }`}
+          aria-hidden="true"
+        >
+          <span className={styles.conclusionStarBloom} />
+          <motion.div {...reveal(0.04)}>
+            <Image
+              src={CHRISTMAS_ASSETS.decorations.star}
+              alt=""
+              width={62}
+              height={62}
+              className={styles.heroStarIcon}
+            />
+          </motion.div>
+        </div>
 
         <div className={styles.conclusionArtworkWrap}>
           <CinematicPhoto
@@ -72,9 +85,11 @@ export default function ChristmasConclusion({ sectionRef }) {
           {CONCLUSION_CONTENT.heading}
         </motion.h2>
 
-        <motion.p className={styles.conclusionMessage} {...reveal(0.24)}>
-          &ldquo;{CONCLUSION_CONTENT.message}&rdquo;
-        </motion.p>
+        <motion.div className={styles.conclusionQuoteGlass} {...reveal(0.24)}>
+          <p className={styles.conclusionMessage}>
+            &ldquo;{CONCLUSION_CONTENT.message}&rdquo;
+          </p>
+        </motion.div>
 
         <motion.blockquote
           className={styles.conclusionVerseCard}

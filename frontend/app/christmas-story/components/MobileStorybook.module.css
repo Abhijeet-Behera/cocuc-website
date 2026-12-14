@@ -1,0 +1,944 @@
+/* ==========================================================================
+   MOBILE-FIRST HORIZONTAL CHRISTMAS STORYBOOK (< 768px)
+   Continuous horizontal undulating wave road + hanging chapter photographs +
+   natural vertical reading with zero nested scroll traps & zero overlap.
+   ========================================================================== */
+
+.storybookSection {
+  position: relative;
+  width: 100%;
+  background: linear-gradient(
+    180deg,
+    #101b30 0%,
+    #14243b 18%,
+    #192b3f 50%,
+    #142238 82%,
+    #101b30 100%
+  );
+  padding: 0.75rem 0 calc(2.75rem + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+
+/* Subtle Judean landscape atmospheric glow behind the storybook */
+.atmosphereLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 35% at 50% 18%, rgba(213, 173, 98, 0.1) 0%, transparent 70%),
+    radial-gradient(ellipse 65% 30% at 20% 60%, rgba(89, 102, 74, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 65% 30% at 80% 75%, rgba(89, 102, 74, 0.12) 0%, transparent 70%);
+}
+
+/* ==========================================================================
+   STICKY COMPACT PROGRESS & CHAPTER INDICATOR BAR
+   ========================================================================== */
+
+.stickyHeader {
+  position: sticky;
+  top: 72px;
+  z-index: 30;
+  padding: 0.45rem clamp(0.75rem, 3.5vw, 1.15rem);
+  pointer-events: none;
+}
+
+.progressPill {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.55rem 0.85rem;
+  border-radius: 16px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(16, 27, 48, 0.68) 60%,
+    rgba(16, 27, 48, 0.78) 100%
+  );
+  border: 1px solid rgba(255, 245, 214, 0.22);
+  box-shadow:
+    0 10px 28px rgba(4, 9, 18, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-sizing: border-box;
+}
+
+.progressTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.progressCounter {
+  font-family: var(--cs-serif-display, 'Cinzel', Georgia, serif);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f2d48f;
+  white-space: nowrap;
+}
+
+.progressChapterName {
+  font-family: var(--cs-sans, 'Inter', sans-serif);
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: #f3ebdd;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.swipeHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b69a76;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dotsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+}
+
+.dotBtn {
+  position: relative;
+  flex: 1;
+  height: 22px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.dotBtn:focus-visible {
+  outline: 2px solid #f2d48f;
+  outline-offset: 1px;
+  border-radius: 6px;
+}
+
+.dotBar {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(243, 235, 221, 0.18);
+  transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.dotCompleted .dotBar {
+  background: rgba(182, 154, 118, 0.72);
+}
+
+.dotActive .dotBar {
+  background: linear-gradient(90deg, #d5ad62, #fff1c2);
+  box-shadow: 0 0 10px rgba(242, 212, 143, 0.75);
+  transform: scaleY(1.35);
+}
+
+.dotFinale .dotBar {
+  background: rgba(242, 212, 143, 0.34);
+}
+
+.dotFinale.dotActive .dotBar {
+  background: linear-gradient(90deg, #fff1c2, #f2d48f, #fff8dc);
+  box-shadow: 0 0 12px rgba(255, 241, 194, 0.9);
+}
+
+/* ==========================================================================
+   HORIZONTAL SCROLL-SNAP STORYBOOK VIEWPORT & CONTINUOUS WAVE ROAD
+   ========================================================================== */
+
+.horizontalViewport {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.horizontalViewport::-webkit-scrollbar {
+  display: none;
+}
+
+.horizontalCanvas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 700%;
+  box-sizing: border-box;
+}
+
+/* Dedicated top band holding the continuous curved horizontal wave road & hanging cords */
+.waveBand {
+  position: relative;
+  width: 100%;
+  height: 144px;
+  flex-shrink: 0;
+  z-index: 3;
+}
+
+.waveSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.waveNodesOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.waveNodeBtn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.waveNodeBtn:focus-visible {
+  outline: 2px solid #f2d48f;
+  outline-offset: 3px;
+}
+
+.waveNodeRing {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(182, 154, 118, 0.5);
+  background: radial-gradient(circle, rgba(213, 173, 98, 0.16) 0%, transparent 72%);
+  transition: transform 0.35s ease, border-color 0.35s ease;
+}
+
+.waveNodeCore {
+  position: relative;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #172943;
+  border: 2px solid #b69a76;
+  color: #f3ebdd;
+  font-family: var(--cs-serif-display, 'Cinzel', Georgia, serif);
+  font-size: 0.64rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  transition: all 0.35s ease;
+}
+
+.waveNodeCompleted .waveNodeCore {
+  border-color: #d5ad62;
+  color: #f2d48f;
+}
+
+.waveNodeActive .waveNodeCore {
+  background: linear-gradient(135deg, #f2d48f 0%, #d5ad62 100%);
+  border-color: #fff6df;
+  color: #101b30;
+  box-shadow: 0 0 18px rgba(242, 212, 143, 0.72);
+}
+
+.waveNodeActive .waveNodeRing {
+  border-color: #f2d48f;
+  transform: scale(1.18);
+}
+
+/* Finale Bethlehem Star node perched on Slide 8 where the wave road ends */
+.finaleStarNode {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.finaleStarNode:focus-visible {
+  outline: 2px solid #f2d48f;
+  outline-offset: 4px;
+}
+
+.finaleStarGlow {
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 249, 224, 0.72) 0%,
+    rgba(242, 212, 143, 0.34) 40%,
+    rgba(213, 173, 98, 0) 72%
+  );
+  opacity: 0.45;
+  transform: scale(0.85);
+  transition: opacity 0.75s ease, transform 0.75s ease;
+  pointer-events: none;
+}
+
+.finaleStarNodeLit .finaleStarGlow {
+  opacity: 1;
+  transform: scale(1.22);
+}
+
+.finaleStarImg {
+  position: relative;
+  z-index: 2;
+  width: 54px;
+  height: 54px;
+  filter: drop-shadow(0 0 18px rgba(242, 212, 143, 0.7));
+  transition: transform 0.75s ease, filter 0.75s ease;
+}
+
+.finaleStarNodeLit .finaleStarImg {
+  transform: scale(1.14);
+  filter: drop-shadow(0 0 28px rgba(255, 244, 200, 0.95));
+}
+
+/* ==========================================================================
+   SEVEN INDEPENDENT FULL-WIDTH CHAPTER SLIDES
+   ========================================================================== */
+
+.slidesRow {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.chapterSlide {
+  position: relative;
+  flex: 0 0 calc(100% / 7);
+  width: calc(100% / 7);
+  min-width: 0;
+  box-sizing: border-box;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  padding: 0 clamp(0.75rem, 3.8vw, 1.2rem) 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.9rem;
+}
+
+/* ==========================================================================
+   LARGE CINEMATIC HANGING PHOTOGRAPH (~55–65% INITIAL VISUAL FOCUS)
+   ========================================================================== */
+
+.hangingPhotoWrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  /* Pull top eyelet flush up to the hanging cord endpoint at bottom of waveBand */
+  margin-top: -4px;
+}
+
+/* Brass ornament clasp where the hanging cord attaches to the top center of the frame */
+.hangingClasp {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff6df 0%, #d5ad62 65%, #8c6b35 100%);
+  border: 1.5px solid rgba(255, 248, 224, 0.85);
+  box-shadow: 0 2px 10px rgba(213, 173, 98, 0.65);
+  z-index: 6;
+  pointer-events: none;
+}
+
+.photoFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  min-height: clamp(210px, 39svh, 310px);
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1.5px solid rgba(213, 173, 98, 0.42);
+  background: linear-gradient(145deg, #16263d 0%, #0d1628 100%);
+  box-shadow:
+    0 22px 48px rgba(4, 9, 18, 0.56),
+    0 0 28px rgba(213, 173, 98, 0.14);
+  margin: 0;
+  transition: border-color 0.45s ease, box-shadow 0.45s ease;
+}
+
+.slideFeatured .photoFrame {
+  border-color: rgba(242, 212, 143, 0.68);
+  box-shadow:
+    0 24px 54px rgba(4, 9, 18, 0.62),
+    0 0 42px rgba(213, 173, 98, 0.28);
+}
+
+.photoImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photoVignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 18, 34, 0.18) 0%,
+    transparent 26%,
+    transparent 62%,
+    rgba(10, 18, 34, 0.86) 100%
+  );
+}
+
+.photoGoldAura {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 68% 58% at 58% 66%,
+    rgba(242, 212, 143, 0.22) 0%,
+    transparent 68%
+  );
+  mix-blend-mode: screen;
+}
+
+.photoOverlayBar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 0.9rem 0.95rem 0.75rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem;
+  z-index: 3;
+}
+
+.photoOverlayTitle {
+  font-family: var(--cs-serif-editorial, 'Cormorant Garamond', Georgia, serif);
+  font-size: 1rem;
+  font-style: italic;
+  line-height: 1.25;
+  color: #f3ebdd;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+}
+
+.photoScriptureBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(16, 27, 48, 0.72);
+  border: 1px solid rgba(242, 212, 143, 0.4);
+  color: #f2d48f;
+  font-family: var(--cs-sans, 'Inter', sans-serif);
+  font-size: 0.68rem;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Subtle horizontal peek arrows on the sides of the photo */
+.edgeArrowBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(16, 27, 48, 0.58);
+  border: 1px solid rgba(242, 212, 143, 0.38);
+  color: #f3ebdd;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.edgeArrowBtn:active {
+  transform: translateY(-50%) scale(0.94);
+  background: rgba(213, 173, 98, 0.35);
+}
+
+.edgeArrowBtn:focus-visible {
+  outline: 2px solid #f2d48f;
+  outline-offset: 2px;
+}
+
+.edgeArrowLeft {
+  left: 0.55rem;
+}
+
+.edgeArrowRight {
+  right: 0.55rem;
+}
+
+/* Graceful fallback if an illustration file is missing */
+.photoFallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1.5rem;
+  background:
+    radial-gradient(ellipse 65% 55% at 50% 35%, rgba(213, 173, 98, 0.2) 0%, transparent 65%),
+    linear-gradient(180deg, #172943 0%, #101b30 65%, #243026 100%);
+}
+
+.photoFallbackTitle {
+  font-family: var(--cs-cursive, 'Pacifico', cursive);
+  font-size: 1.2rem;
+  color: #f2d48f;
+  margin-top: 0.6rem;
+}
+
+.photoFallbackCaption {
+  font-family: var(--cs-serif-editorial, 'Cormorant Garamond', Georgia, serif);
+  font-size: 0.95rem;
+  font-style: italic;
+  color: rgba(243, 235, 221, 0.85);
+  margin-top: 0.3rem;
+}
+
+/* ==========================================================================
+   FROSTED-GLASS VERTICAL READING TEXT CONTAINER
+   ========================================================================== */
+
+.storyCard {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 1.1rem 1.05rem 1.15rem;
+  border-radius: 16px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(23, 41, 67, 0.36) 50%,
+    rgba(16, 27, 48, 0.46) 100%
+  );
+  border: 1px solid rgba(255, 245, 214, 0.22);
+  box-shadow:
+    0 18px 40px rgba(4, 9, 18, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(213, 173, 98, 0.12);
+  backdrop-filter: blur(20px) saturate(155%);
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
+}
+
+.slideFeatured .storyCard {
+  border-color: rgba(242, 212, 143, 0.46);
+  background: linear-gradient(
+    135deg,
+    rgba(242, 212, 143, 0.13) 0%,
+    rgba(28, 48, 76, 0.4) 52%,
+    rgba(18, 28, 48, 0.5) 100%
+  );
+}
+
+.cardHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.4rem;
+}
+
+.chapterBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--cs-serif-display, 'Cinzel', Georgia, serif);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #d5ad62;
+}
+
+.chapterBadgeDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d5ad62;
+  box-shadow: 0 0 8px rgba(213, 173, 98, 0.75);
+}
+
+.eventSubtitle {
+  font-family: var(--cs-sans, 'Inter', sans-serif);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #b69a76;
+  margin-bottom: 0.2rem;
+  overflow-wrap: break-word;
+}
+
+/* Mobile heading wraps cleanly so 320px phones never clip long titles */
+.chapterHeading {
+  font-family: var(--cs-cursive, 'Pacifico', cursive);
+  font-size: clamp(1.35rem, 6.2vw, 1.75rem);
+  font-weight: 400;
+  line-height: 1.4;
+  color: #f3ebdd;
+  margin: 0 0 0.55rem;
+  padding-bottom: 0.12em;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.introLead {
+  font-family: var(--cs-serif-editorial, 'Cormorant Garamond', Georgia, serif);
+  font-size: 1.04rem;
+  font-style: italic;
+  line-height: 1.48;
+  color: #f2d48f;
+  margin: 0 0 0.75rem;
+}
+
+.narrativeList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 0.9rem;
+}
+
+.narrativeList p {
+  font-size: 0.91rem;
+  line-height: 1.68;
+  color: rgba(243, 235, 221, 0.88);
+  font-weight: 300;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.reflectionPanel {
+  margin-top: 0.8rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(182, 154, 118, 0.22);
+}
+
+.reflectionHeading {
+  display: block;
+  font-family: var(--cs-serif-display, 'Cinzel', Georgia, serif);
+  font-size: 0.64rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #b69a76;
+  margin-bottom: 0.25rem;
+}
+
+.reflectionCopy {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #f3ebdd;
+  margin: 0;
+}
+
+/* ==========================================================================
+   PREVIOUS / NEXT CHAPTER NAVIGATION CONTROLS
+   ========================================================================== */
+
+.navFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(182, 154, 118, 0.2);
+}
+
+.navActionBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 40px;
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(243, 235, 221, 0.07);
+  border: 1px solid rgba(182, 154, 118, 0.34);
+  color: #f3ebdd;
+  font-family: var(--cs-sans, 'Inter', sans-serif);
+  font-size: 0.78rem;
+  font-weight: 500;
+  transition: background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+  max-width: 48%;
+}
+
+.navActionBtn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navActionBtn:not(:disabled):active {
+  background: rgba(213, 173, 98, 0.22);
+  border-color: #f2d48f;
+}
+
+.navActionBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.navActionBtn:focus-visible {
+  outline: 2px solid #f2d48f;
+  outline-offset: 2px;
+}
+
+.navActionPrimary {
+  background: linear-gradient(135deg, rgba(213, 173, 98, 0.26), rgba(182, 154, 118, 0.16));
+  border-color: rgba(242, 212, 143, 0.55);
+  color: #fff5d6;
+  margin-left: auto;
+}
+
+/* ==========================================================================
+   SLIDE 8 — FINALE: THE GREATEST GIFT
+   ========================================================================== */
+
+.finaleBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.95rem;
+  width: 100%;
+  min-width: 0;
+  padding-top: 0.25rem;
+}
+
+.finaleHeading {
+  font-family: var(--cs-cursive, 'Pacifico', cursive);
+  font-size: clamp(1.6rem, 7.2vw, 2.25rem);
+  font-weight: 400;
+  line-height: 1.45;
+  color: #f3ebdd;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+  margin: 0;
+  padding: 0.1em 0.3rem 0.25em;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.finaleGlassBox,
+.finaleVerseGlass {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 1.05rem 1.1rem;
+  border-radius: 16px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(23, 41, 67, 0.36) 55%,
+    rgba(16, 27, 48, 0.46) 100%
+  );
+  border: 1px solid rgba(255, 245, 214, 0.24);
+  box-shadow:
+    0 18px 40px rgba(4, 9, 18, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(20px) saturate(155%);
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
+}
+
+.finaleMessage {
+  font-size: 0.95rem;
+  line-height: 1.68;
+  color: #f3ebdd;
+  font-weight: 300;
+  margin: 0;
+}
+
+.finaleVerseText {
+  font-family: var(--cs-serif-editorial, 'Cormorant Garamond', Georgia, serif);
+  font-size: 1.18rem;
+  font-style: italic;
+  line-height: 1.48;
+  color: #f3ebdd;
+  margin: 0 0 0.4rem;
+}
+
+.finaleVerseRef {
+  font-family: var(--cs-serif-display, 'Cinzel', Georgia, serif);
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #d5ad62;
+}
+
+.finaleBlessing {
+  font-family: var(--cs-serif-editorial, 'Cormorant Garamond', Georgia, serif);
+  font-size: 1.12rem;
+  line-height: 1.5;
+  color: #f2d48f;
+  margin: 0.2rem 0 0.4rem;
+  max-width: 92%;
+}
+
+.finaleReturnBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  max-width: 300px;
+  min-height: 46px;
+  padding: 0.85rem 1.5rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #c99d4e 0%, #d5ad62 50%, #b98b3e 100%);
+  color: #101b30;
+  font-family: var(--cs-serif-display, 'Cinzel', Georgia, serif);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  border: 1px solid rgba(255, 245, 214, 0.45);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), 0 0 22px rgba(213, 173, 98, 0.22);
+}
+
+.finaleReturnBtn:focus-visible {
+  outline: 2px solid #f2d48f;
+  outline-offset: 3px;
+}
+
+.finaleSignoff {
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #b69a76;
+  margin: 0.35rem 0 0;
+}
+
+.finaleBackNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 0.4rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(182, 154, 118, 0.2);
+}
+
+/* ==========================================================================
+   EXTRA-SMALL PHONE TUNING (320px – 359px)
+   ========================================================================== */
+
+@media (max-width: 359px) {
+  .stickyHeader {
+    top: 66px;
+    padding: 0.35rem 0.55rem;
+  }
+
+  .progressPill {
+    padding: 0.45rem 0.65rem;
+  }
+
+  .swipeHint {
+    display: none;
+  }
+
+  .waveBand {
+    height: 118px;
+  }
+
+  .chapterSlide {
+    padding: 0 0.6rem 0.6rem;
+    gap: 0.75rem;
+  }
+
+  .photoFrame {
+    min-height: 190px;
+    border-radius: 14px;
+  }
+
+  .storyCard {
+    padding: 0.9rem 0.85rem 1rem;
+  }
+
+  .chapterHeading {
+    font-size: 1.25rem;
+  }
+
+  .narrativeList p {
+    font-size: 0.86rem;
+  }
+
+  .navActionBtn {
+    font-size: 0.72rem;
+    padding: 0.45rem 0.65rem;
+  }
+}
+
+/* ==========================================================================
+   ACCESSIBILITY — REDUCED MOTION
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .dotBar,
+  .waveNodeRing,
+  .waveNodeCore,
+  .photoFrame,
+  .edgeArrowBtn,
+  .navActionBtn {
+    transition: none !important;
+  }
+}

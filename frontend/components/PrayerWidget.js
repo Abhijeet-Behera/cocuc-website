@@ -105,7 +105,7 @@ export default function PrayerWidget() {
       {mounted && preloaderDone && typeof window !== 'undefined'
         ? createPortal(
           <div className={`prayer-widget-wrapper ${isFooterVisible ? 'hidden-footer' : ''} ${isMobileNavOpen ? 'hidden-footer' : ''}`}>
-            <Link href="/activities/prayer-zones" aria-label="Prayer Zones">
+            <Link href="/prayer#prayer-request" aria-label="Submit Prayer Request">
               <button
                 title="Need prayer request?"
                 className="prayer-widget-btn"

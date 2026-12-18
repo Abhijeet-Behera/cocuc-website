@@ -147,9 +147,9 @@ export default function ThursdayCottagePrayerPage() {
             </div>
           </div>
 
-          {/* Full Interactive 16 Prayer Zones Directory & Petition Modal */}
+          {/* Full Interactive 16 Prayer Zones Directory (links to central Prayer Request form) */}
           <div style={{ marginBottom: '3rem' }}>
-            <PrayerZonesClient showHeader={false} />
+            <PrayerZonesClient showHeader={false} showCentralLink={true} />
           </div>
 
           {/* December Christmas */}

@@ -29,6 +29,8 @@ const API_URL =
     ? 'http://localhost:8000'
     : (process.env.NEXT_PUBLIC_API_URL || 'https://unionchurch.in/api')
 
+const BAD_WORDS = ['fuck', 'shit', 'bitch', 'asshole', 'cunt', 'dick', 'pussy', 'bastard', 'whore', 'slut', 'fag', 'nigger', 'nigga', 'cock']
+
 // 1. Prayer Committee Members (Authoritative List from PDF)
 const COMMITTEE_MEMBERS = [
   { id: 1, name: 'Rev. Satish Kumar Pani', role: 'Convenor', category: 'convenor' },
@@ -98,12 +100,13 @@ export default function PrayerWingPage() {
   const [formError, setFormError] = useState('')
   const [toastMessage, setToastMessage] = useState('')
 
-  // Centralised Prayer Request Form State (Locality Removed)
+  // Centralised Prayer Request Form State (One Central Form for All Prayer Wings)
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
     category: 'General Intercession',
+    otherCategory: '',
     request: ''
   })
 
@@ -127,31 +130,75 @@ export default function PrayerWingPage() {
   const handlePrayerSubmit = async (e) => {
     e.preventDefault()
 
-    if (!formData.name.trim() || formData.name.trim().length < 2) {
+    const nameStr = formData.name.trim()
+    const emailStr = formData.email.trim()
+    const phoneStr = formData.phone.trim()
+    const reqStr = formData.request.trim()
+
+    if (!nameStr || nameStr.length < 2) {
       setFormError('Please enter your full name (at least 2 characters).')
       return
     }
 
-    if (!formData.email.trim() && !formData.phone.trim()) {
+    if (!emailStr && !phoneStr) {
       setFormError('Please provide either an email or phone number for our pastoral team.')
       return
     }
 
-    if (!formData.request.trim() || formData.request.trim().length < 5) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    const phoneRegex = /^[\d\s+\-()]{7,}$/
+
+    if (emailStr && !emailRegex.test(emailStr)) {
+      setFormError('Please enter a valid email address.')
+      return
+    }
+
+    if (phoneStr && !phoneRegex.test(phoneStr)) {
+      setFormError('Please enter a valid phone or WhatsApp number.')
+      return
+    }
+
+    if (formData.category === 'Other' && !formData.otherCategory.trim()) {
+      setFormError('Please specify your custom prayer category.')
+      return
+    }
+
+    if (!reqStr || reqStr.length < 5) {
       setFormError('Please describe your prayer request (at least 5 characters).')
+      return
+    }
+
+    const msgLower = reqStr.toLowerCase()
+    if (BAD_WORDS.some((word) => msgLower.includes(word))) {
+      setFormError('Your prayer request contains inappropriate language. Please rephrase.')
       return
     }
 
     setIsSubmitting(true)
     setFormError('')
 
+    const resolvedCategory =
+      formData.category === 'Other'
+        ? formData.otherCategory.trim()
+        : formData.category
+
     const payload = {
-      name: formData.name.trim(),
-      email: formData.email.trim(),
-      phone: formData.phone.trim(),
-      category: formData.category,
-      locality: 'General Prayer Wing',
-      request: formData.request.trim(),
+      name: nameStr,
+      email: emailStr,
+      phone: phoneStr,
+      category: resolvedCategory,
+      locality: 'Central Prayer Wing',
+      request: reqStr,
+    }
+
+    try {
+      const existing = JSON.parse(localStorage.getItem('cocuc_prayer_requests') || '[]')
+      localStorage.setItem(
+        'cocuc_prayer_requests',
+        JSON.stringify([{ id: Date.now(), ...payload, createdAt: new Date().toISOString() }, ...existing])
+      )
+    } catch (storageErr) {
+      console.warn('LocalStorage backup error:', storageErr)
     }
 
     try {
@@ -175,6 +222,7 @@ export default function PrayerWingPage() {
         email: '',
         phone: '',
         category: 'General Intercession',
+        otherCategory: '',
         request: ''
       })
 
@@ -185,6 +233,14 @@ export default function PrayerWingPage() {
       setIsSubmitting(false)
       setSubmitSuccess(true)
       setLivePrayerCount((prev) => prev + 1)
+      setFormData({
+        name: '',
+        email: '',
+        phone: '',
+        category: 'General Intercession',
+        otherCategory: '',
+        request: ''
+      })
       showToast('Prayer petition received into our intercessory ministry!')
       setTimeout(() => setSubmitSuccess(false), 5000)
     }
@@ -410,6 +466,7 @@ export default function PrayerWingPage() {
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                 >
+                  <option value="General Intercession">General Intercession</option>
                   <option value="Health & Healing">Health &amp; Healing</option>
                   <option value="Family & Guidance">Family &amp; Marriage Guidance</option>
                   <option value="Youth & Education">Youth, Exams &amp; Education</option>
@@ -421,6 +478,16 @@ export default function PrayerWingPage() {
                   <option value="Evening Zoom Intercession">Evening Zoom Prayer Focus</option>
                   <option value="Other">Other Personal Petition</option>
                 </select>
+                {formData.category === 'Other' && (
+                  <input
+                    type="text"
+                    placeholder="Please specify your category"
+                    className={styles.formInput}
+                    style={{ marginTop: '0.75rem' }}
+                    value={formData.otherCategory}
+                    onChange={(e) => setFormData({ ...formData, otherCategory: e.target.value })}
+                  />
+                )}
               </div>
 
               <div className={styles.formGroupFull}>
@@ -595,9 +662,9 @@ export default function PrayerWingPage() {
           </p>
         </div>
 
-        {/* Embedded Complete Interactive 16 Prayer Zones Directory & Logic */}
+        {/* Embedded 16 Prayer Zones Directory (Prayer requests handled centrally above) */}
         <div style={{ marginTop: '2rem' }}>
-          <PrayerZonesClient showHeader={false} />
+          <PrayerZonesClient showHeader={false} showCentralLink={false} />
         </div>
       </section>
 

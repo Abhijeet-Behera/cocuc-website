@@ -45,11 +45,9 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: radial-gradient(
-    ellipse 85% 75% at 50% 48%,
-    transparent 25%,
-    rgba(0, 0, 0, 0.38) 100%
-  );
+  background: radial-gradient(ellipse 85% 75% at 50% 48%,
+      transparent 25%,
+      rgba(0, 0, 0, 0.38) 100%);
   pointer-events: none;
 }
 
@@ -71,16 +69,19 @@
   z-index: 10;
   width: 100%;
   max-width: 1500px;
-  padding: 0 2rem;        /* small breathing room at edges only */
+  padding: 0 2rem;
+  /* small breathing room at edges only */
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2rem; /* Reduced from 3rem */
+  gap: 2rem;
+  /* Reduced from 3rem */
 }
 
 /* Conditionally push heroFg down ONLY when the broadcast marquee is rendered before it */
-:global(#broadcast-marquee) + .heroFg {
-  margin-top: 35px; /* Adds just a tiny bit more clearance for the marquee */
+:global(#broadcast-marquee)+.heroFg {
+  margin-top: 35px;
+  /* Adds just a tiny bit more clearance for the marquee */
 }
 
 /* ── Title — three-tier premium layout ─────────────────── */
@@ -97,7 +98,8 @@
 .welcomeLabel {
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-style: italic;
-  font-size: clamp(0.85rem, 1.5vw, 1.15rem); /* Reduced proportionally */
+  font-size: clamp(0.85rem, 1.5vw, 1.15rem);
+  /* Reduced proportionally */
   font-weight: 400;
   /* Very light rose-white — reads as warm white, on-brand */
   color: rgba(255, 230, 230, 0.78);
@@ -109,7 +111,8 @@
 /* "CHURCH OF CHRIST" — Cinzel, pure white hero centrepiece */
 .churchName {
   font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(2.0rem, 5vw + 0.4rem, 4.4rem); /* Reduced proportionally */
+  font-size: clamp(2.0rem, 5vw + 0.4rem, 4.4rem);
+  /* Reduced proportionally */
   font-weight: 700;
   letter-spacing: 0.06em;
   line-height: 1.05;
@@ -128,7 +131,8 @@
 /* "Union Church, Bhubaneswar" — Cormorant Garamond, soft pinkish-white */
 .unionName {
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(0.95rem, 1.8vw, 1.55rem); /* Reduced proportionally */
+  font-size: clamp(0.95rem, 1.8vw, 1.55rem);
+  /* Reduced proportionally */
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -157,7 +161,8 @@
   align-items: center;
   justify-content: center;
   gap: 1.1rem;
-  padding: 0 0.5rem;     /* minimal inner padding */
+  padding: 0 0.5rem;
+  /* minimal inner padding */
   text-align: center;
 }
 
@@ -191,7 +196,8 @@
 
 /* Top label line (lang / speaker attribution) */
 .quoteTop {
-  font-size: clamp(0.85rem, 1.5vw, 1.05rem); /* Reduced */
+  font-size: clamp(0.85rem, 1.5vw, 1.05rem);
+  /* Reduced */
   font-weight: 500;
   color: rgba(255, 225, 210, 0.82);
   margin-bottom: 0.55rem;
@@ -202,7 +208,8 @@
 
 /* Bottom quote line */
 .quoteBottom {
-  font-size: clamp(0.95rem, 1.9vw, 1.45rem); /* Reduced */
+  font-size: clamp(0.95rem, 1.9vw, 1.45rem);
+  /* Reduced */
   font-weight: 700;
   color: var(--color-white);
   line-height: 1.35;
@@ -235,8 +242,13 @@
   transform: scale(1.18);
 }
 
-.arrowLeft { /* no extra styles needed — .arrow handles it */ }
-.arrowRight { /* no extra styles needed — .arrow handles it */ }
+.arrowLeft {
+  /* no extra styles needed — .arrow handles it */
+}
+
+.arrowRight {
+  /* no extra styles needed — .arrow handles it */
+}
 
 /* Indicator dots */
 .dots {
@@ -275,7 +287,8 @@
 /* ── RIGHT: Scripture quote + CTA ──────────────────── */
 .quoteCol {
   flex: 1;
-  padding: 0 1rem;       /* minimal inner padding */
+  padding: 0 1rem;
+  /* minimal inner padding */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -286,7 +299,8 @@
 
 .heroSubtitle {
   font-family: var(--font-body);
-  font-size: clamp(0.8rem, 1.25vw, 0.95rem); /* Reduced */
+  font-size: clamp(0.8rem, 1.25vw, 0.95rem);
+  /* Reduced */
   font-style: italic;
   color: rgba(255, 255, 255, 0.92);
   line-height: 1.75;
@@ -295,7 +309,8 @@
 }
 
 .heroCaption {
-  font-size: clamp(0.75rem, 1vw, 0.85rem); /* Reduced */
+  font-size: clamp(0.75rem, 1vw, 0.85rem);
+  /* Reduced */
   color: rgba(255, 255, 255, 0.68);
   line-height: 1.55;
   font-family: var(--font-body);
@@ -309,10 +324,13 @@
   flex-wrap: nowrap;
 }
 
-.heroButton, .heroButtonSecondary {
+.heroButton,
+.heroButtonSecondary {
   margin-top: 0.4rem;
-  padding: 0.75rem 1.8rem; /* Reduced padding */
-  font-size: 0.82rem; /* Reduced */
+  padding: 0.75rem 1.8rem;
+  /* Reduced padding */
+  font-size: 0.82rem;
+  /* Reduced */
   border-radius: 50px;
   font-weight: 700;
   text-transform: uppercase;
@@ -416,7 +434,8 @@
     justify-content: center;
   }
 
-  .heroButton, .heroButtonSecondary {
+  .heroButton,
+  .heroButtonSecondary {
     width: auto;
     padding: 0.85rem 1rem;
     font-size: 0.75rem;

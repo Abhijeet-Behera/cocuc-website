@@ -219,7 +219,12 @@ export default function Navbar() {
                 <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
               </SocialIcon>
             </div>
-            <Link href="/admin" className={`btn-primary ${styles.adminBtn} ${isNavSolid ? styles.adminBtnScrolled : styles.adminBtnTransparent}`} onClick={() => setMobileMenuOpen(false)}>
+            <Link
+              href="/admin"
+              data-christmas-snow-button="admin"
+              className={`btn-primary ${styles.adminBtn} ${isNavSolid ? styles.adminBtnScrolled : styles.adminBtnTransparent}`}
+              onClick={() => setMobileMenuOpen(false)}
+            >
               Admin
             </Link>
           </div>

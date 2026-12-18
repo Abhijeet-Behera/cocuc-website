@@ -9,8 +9,40 @@
 }
 
 .navScrolled {
-  background-color: var(--color-white);
-  box-shadow: var(--shadow-sm);
+  background: transparent;
+  box-shadow: none;
+  padding: 0.85rem 0;
+
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+
+/* Desktop matte glass capsule — blur the actual backdrop directly. */
+.navScrolled .container {
+  position: relative;
+  width: min(94vw, 1420px);
+  margin: 0 auto;
+  padding: 0.95rem 1.6rem;
+
+  background: rgba(255, 255, 255, 0.48);
+  -webkit-backdrop-filter: blur(48px) saturate(130%);
+  backdrop-filter: blur(48px) saturate(130%);
+
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+
+  box-shadow:
+    0 8px 40px rgba(15, 35, 60, 0.12),
+    inset 0 2px 6px rgba(255, 255, 255, 0.45),
+    inset 0 -2px 5px rgba(255, 255, 255, 0.15);
+}
+
+/* Readable fallback when backdrop filtering is unavailable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .navScrolled .container {
+    background: rgba(255, 255, 255, 0.92);
+  }
 }
 
 .navTransparent {
@@ -121,11 +153,11 @@
 }
 
 .socialsScrolled {
-  border-left: 1px solid rgba(0,0,0,0.1);
+  border-left: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .socialsTransparent {
-  border-left: 1px solid rgba(255,255,255,0.3);
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .adminBtn {
@@ -139,9 +171,9 @@
 }
 
 .adminBtnTransparent {
-  background-color: rgba(255,255,255,0.2);
+  background-color: rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255,255,255,0.5);
+  border: 1px solid rgba(255, 255, 255, 0.5);
 }
 
 /* Social Icon */
@@ -152,13 +184,16 @@
   align-items: center;
   justify-content: center;
 }
+
 .socialIcon:hover {
   opacity: 1;
   transform: translateY(-2px);
 }
+
 .socialIconScrolled {
   color: var(--color-primary);
 }
+
 .socialIconTransparent {
   color: var(--color-white);
 }
@@ -181,17 +216,20 @@
 .navLinkScrolled {
   color: var(--color-text);
 }
+
 .navLinkScrolled:hover,
 .navLinkScrolled.active {
-  background: rgba(139, 0, 0, 0.08); /* subtle primary tint, visible on white */
+  background: rgba(139, 0, 0, 0.08);
+  /* subtle primary tint, visible on white */
   color: var(--color-primary);
   border-color: rgba(139, 0, 0, 0.15);
 }
 
 /* Transparent state — over dark hero, use white frosted pill, clearly visible */
 .navLinkTransparent {
-  color: rgba(255,255,255,0.92);
+  color: rgba(255, 255, 255, 0.92);
 }
+
 .navLinkTransparent:hover,
 .navLinkTransparent.active {
   background: rgba(255, 255, 255, 0.22);
@@ -241,27 +279,30 @@
 
 /* On TRANSPARENT (dark hero bg) — white frosted pill, clearly visible */
 .dropdownContainer:hover .dropdownToggle.navLinkTransparent {
-  background: rgba(255,255,255,0.22);
+  background: rgba(255, 255, 255, 0.22);
   backdrop-filter: blur(8px);
   color: var(--color-white);
-  border-color: rgba(255,255,255,0.35);
+  border-color: rgba(255, 255, 255, 0.35);
 }
 
 /* Dropdown Panel */
 .dropdownMenu {
   position: absolute;
-  top: calc(100% + 14px); /* The subtle gap requested */
+  top: calc(100% + 14px);
+  /* The subtle gap requested */
   left: 50%;
   background: #ffffff;
-  box-shadow: 0 10px 40px rgba(0,0,0,0.08), 0 2px 10px rgba(0,0,0,0.04);
-  border-radius: 12px; /* Rounded edges */
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08), 0 2px 10px rgba(0, 0, 0, 0.04);
+  border-radius: 12px;
+  /* Rounded edges */
   min-width: 240px;
   padding: 0.5rem;
   display: flex;
   flex-direction: column;
   gap: 2px;
   z-index: 200;
-  border: none; /* Removed border as requested */
+  border: none;
+  /* Removed border as requested */
 }
 
 /* Invisible bridge to keep hover active across the 14px gap */
@@ -284,16 +325,21 @@
   transition: background 0.2s ease, color 0.2s ease, transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease;
   transform-origin: center center;
   font-family: var(--font-body);
-  border-radius: 8px; /* Rounded inside the menu */
+  border-radius: 8px;
+  /* Rounded inside the menu */
   display: block;
   line-height: 1.4;
 }
 
 .dropdownItem:hover {
-  background: rgba(139, 0, 0, 0.06); /* Clean, subtle red background */
-  color: var(--color-primary); /* Red color on hover */
-  transform: scale(1.04); /* Slight zoom in from all sides */
-  box-shadow: 0 4px 12px rgba(139, 0, 0, 0.08); /* Pop up shadow effect */
+  background: rgba(139, 0, 0, 0.06);
+  /* Clean, subtle red background */
+  color: var(--color-primary);
+  /* Red color on hover */
+  transform: scale(1.04);
+  /* Slight zoom in from all sides */
+  box-shadow: 0 4px 12px rgba(139, 0, 0, 0.08);
+  /* Pop up shadow effect */
   position: relative;
   z-index: 2;
 }
@@ -325,9 +371,11 @@
   .logoImage {
     height: 36px;
   }
+
   .logoLine1 {
     font-size: 1.0rem;
   }
+
   .logoLine2 {
     font-size: 0.7rem;
   }
@@ -342,27 +390,23 @@
     left: 0;
     width: 100%;
     height: 100dvh;
-    background-color: var(--color-white);
-    flex-direction: column;
-    align-items: stretch;
-    padding: 5rem 1.25rem 2rem;
-    gap: 0;
-    box-shadow: var(--shadow-md);
-    /* GSAP Starting State for mobile */
-    opacity: 0;
-    visibility: hidden;
-    clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
-    z-index: 99;
-    overflow-y: auto;
-    overflow-x: hidden;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
+
+    background: rgba(255, 255, 255, 0.52);
+
+    backdrop-filter: blur(56px) saturate(140%);
+    -webkit-backdrop-filter: blur(56px) saturate(140%);
+
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      inset 0 0 30px rgba(255, 255, 255, 0.18);
+
+    isolation: isolate;
   }
 
   .menu::-webkit-scrollbar {
     width: 4px;
   }
+
   .menu::-webkit-scrollbar-thumb {
     background-color: rgba(0, 0, 0, 0.15);
     border-radius: 4px;
@@ -386,7 +430,7 @@
     gap: 1rem;
     padding-top: 1.25rem;
     margin-top: 0.5rem;
-    border-top: 1px solid rgba(0,0,0,0.08);
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
     width: 100%;
     flex-shrink: 0;
   }
@@ -424,7 +468,7 @@
     pointer-events: all;
     display: none;
     background: rgba(128, 0, 0, 0.03);
-    border-left: 3px solid rgba(128,0,0,0.15);
+    border-left: 3px solid rgba(128, 0, 0, 0.15);
     margin: 0 0 0.25rem 0.75rem;
     border-radius: 0 6px 6px 0;
   }
@@ -440,7 +484,7 @@
     font-size: 0.97rem;
     color: #444;
     text-align: left;
-    border-bottom: 1px solid rgba(0,0,0,0.04);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.04);
   }
 
   .dropdownItem:last-child {
@@ -449,7 +493,7 @@
 
   .dropdownItem:hover,
   .dropdownItem:active {
-    background: rgba(128,0,0,0.07);
+    background: rgba(128, 0, 0, 0.07);
     color: var(--color-primary);
     transform: none;
     box-shadow: none;
@@ -464,11 +508,11 @@
     background: transparent;
     font-size: 1.05rem;
     color: var(--color-text) !important;
-    border-bottom: 1px solid rgba(0,0,0,0.06);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   }
 
   .dropdownToggle:active {
-    background: rgba(128,0,0,0.05);
+    background: rgba(128, 0, 0, 0.05);
   }
 
   .navLink {
@@ -477,7 +521,7 @@
     width: 100%;
     font-size: 1.05rem;
     padding: 1rem 0.75rem;
-    border-bottom: 1px solid rgba(0,0,0,0.06);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
     border-radius: 0;
     color: var(--color-text) !important;
   }
@@ -514,13 +558,95 @@
   }
 }
 
+
+/* Preserve original mobile navigation behaviour */
+
+/* ==========================================
+   MOBILE MATTE GLASS NAVBAR
+   ========================================== */
+
+@media (max-width: 1024px) {
+
+  /* Transparent outer navbar */
+
+  .navScrolled {
+    background: transparent;
+    box-shadow: none;
+    padding: 0.65rem 0;
+
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  /* Floating elliptical mobile container */
+
+  .navScrolled .container {
+    position: relative;
+
+    width: calc(100% - 20px);
+    margin: 0 auto;
+    padding: 0.65rem 0.85rem;
+
+    background: transparent;
+
+    border: none;
+    border-radius: 999px;
+    box-shadow: none;
+
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  /* Independent matte glass surface */
+
+  .navScrolled .container::before {
+    content: '';
+    display: block;
+
+    position: absolute;
+    inset: 0;
+
+    background: rgba(255, 255, 255, 0.48);
+
+    backdrop-filter: blur(48px) saturate(130%);
+    -webkit-backdrop-filter: blur(48px) saturate(130%);
+
+    border-radius: inherit;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+
+    box-shadow:
+      0 8px 30px rgba(15, 35, 60, 0.12),
+      inset 0 2px 6px rgba(255, 255, 255, 0.45),
+      inset 0 -2px 5px rgba(255, 255, 255, 0.15);
+
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* Full-screen frosted glass mobile menu */
+
+  .menu {
+    background-color: rgba(255, 255, 255, 0.62);
+
+    backdrop-filter: blur(48px) saturate(130%);
+    -webkit-backdrop-filter: blur(48px) saturate(130%);
+
+    box-shadow:
+      inset 0 0 40px rgba(255, 255, 255, 0.15);
+  }
+
+}
+
+
 @media (max-width: 420px) {
   .logoImage {
     height: 32px;
   }
+
   .logoLine1 {
     font-size: 0.88rem;
   }
+
   .logoLine2 {
     font-size: 0.62rem;
   }

@@ -6,6 +6,7 @@ import Preloader from '../.christmas/Preloader'
 import ErrorLogger from '@/components/ErrorLogger'
 import PrivacyBanner from '@/components/PrivacyBanner'
 import styles from './layout.module.css'
+import WinterFooter from '../../christmas/src/components/WinterFooter'
 
 export const metadata = {
   metadataBase: new URL('https://unionchurch.in'),
@@ -87,6 +88,7 @@ export default function RootLayout({ children }) {
         <Providers>
           <Navbar />
           <main>{children}</main>
+          <WinterFooter />
           <Footer />
         </Providers>
         <PrivacyBanner />

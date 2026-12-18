@@ -1,0 +1,7 @@
+/* Christmas Winter Blue Footer */
+
+html[data-christmas-winter-footer="true"] footer {
+    --color-primary: #17365d;
+    --color-primary-dark: #0c203b;
+    --color-primary-light: #487ba8;
+}

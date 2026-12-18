@@ -13,28 +13,28 @@ import styles from './BurgundyBackdrop.module.css'
 const resolveSrc = (asset) => (typeof asset === 'string' ? asset : asset?.src || '')
 
 const MARGIN_FLAKES = [
-  { id: 'bf-1', top: '4%',  left: '6%',   size: 24, delay: '0s',    opacity: 0.36 },
-  { id: 'bf-2', top: '9%',  right: '7%',  size: 26, delay: '-1.8s', opacity: 0.34 },
-  { id: 'bf-3', top: '20%', left: '3%',   size: 20, delay: '-3.1s', opacity: 0.28 },
-  { id: 'bf-4', top: '26%', right: '3.5%',size: 22, delay: '-0.9s', opacity: 0.30 },
+  { id: 'bf-1', top: '4%', left: '6%', size: 24, delay: '0s', opacity: 0.36 },
+  { id: 'bf-2', top: '9%', right: '7%', size: 26, delay: '-1.8s', opacity: 0.34 },
+  { id: 'bf-3', top: '20%', left: '3%', size: 20, delay: '-3.1s', opacity: 0.28 },
+  { id: 'bf-4', top: '26%', right: '3.5%', size: 22, delay: '-0.9s', opacity: 0.30 },
   { id: 'bf-5', top: '38%', left: '4.5%', size: 25, delay: '-2.4s', opacity: 0.26 },
-  { id: 'bf-6', top: '44%', right: '4%',  size: 19, delay: '-4.2s', opacity: 0.28 },
-  { id: 'bf-7', top: '57%', left: '3%',   size: 22, delay: '-1.3s', opacity: 0.28 },
-  { id: 'bf-8', top: '64%', right: '5%',  size: 24, delay: '-3.5s', opacity: 0.30 },
-  { id: 'bf-9', top: '76%', left: '5%',   size: 20, delay: '-2.1s', opacity: 0.28 },
-  { id: 'bf-10',top: '83%', right: '4%',  size: 22, delay: '-0.5s', opacity: 0.32 },
-  { id: 'bf-11',top: '93%', left: '7%',   size: 18, delay: '-2.9s', opacity: 0.30 },
-  { id: 'bf-12',top: '94%', right: '8%',  size: 20, delay: '-1.6s', opacity: 0.30 },
+  { id: 'bf-6', top: '44%', right: '4%', size: 19, delay: '-4.2s', opacity: 0.28 },
+  { id: 'bf-7', top: '57%', left: '3%', size: 22, delay: '-1.3s', opacity: 0.28 },
+  { id: 'bf-8', top: '64%', right: '5%', size: 24, delay: '-3.5s', opacity: 0.30 },
+  { id: 'bf-9', top: '76%', left: '5%', size: 20, delay: '-2.1s', opacity: 0.28 },
+  { id: 'bf-10', top: '83%', right: '4%', size: 22, delay: '-0.5s', opacity: 0.32 },
+  { id: 'bf-11', top: '93%', left: '7%', size: 18, delay: '-2.9s', opacity: 0.30 },
+  { id: 'bf-12', top: '94%', right: '8%', size: 20, delay: '-1.6s', opacity: 0.30 },
 ]
 
 const MARGIN_STARS = [
-  { id: 'bs-1', top: '3%',  left: '26%',  size: 20, delay: '0.2s' },
-  { id: 'bs-2', top: '4.5%',right: '24%', size: 22, delay: '1.1s' },
+  { id: 'bs-1', top: '3%', left: '26%', size: 20, delay: '0.2s' },
+  { id: 'bs-2', top: '4.5%', right: '24%', size: 22, delay: '1.1s' },
   { id: 'bs-3', top: '14%', left: '5.5%', size: 16, delay: '0.7s' },
-  { id: 'bs-4', top: '17%', right: '6%',  size: 18, delay: '1.9s' },
-  { id: 'bs-5', top: '33%', right: '4.5%',size: 16, delay: '0.4s' },
-  { id: 'bs-6', top: '51%', left: '4%',   size: 18, delay: '1.4s' },
-  { id: 'bs-7', top: '71%', right: '5.5%',size: 16, delay: '2.3s' },
+  { id: 'bs-4', top: '17%', right: '6%', size: 18, delay: '1.9s' },
+  { id: 'bs-5', top: '33%', right: '4.5%', size: 16, delay: '0.4s' },
+  { id: 'bs-6', top: '51%', left: '4%', size: 18, delay: '1.4s' },
+  { id: 'bs-7', top: '71%', right: '5.5%', size: 16, delay: '2.3s' },
   { id: 'bs-8', top: '89%', left: '4.5%', size: 18, delay: '0.9s' },
 ]
 
@@ -423,13 +423,14 @@ export default function BurgundyBackdrop() {
         >
           <defs>
             <linearGradient id="bg-hill-far" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#9d3540" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="#69121e" stopOpacity="0.34" />
+              <stop offset="0%" stopColor="#527fa9" stopOpacity="0.16" />
+              <stop offset="100%" stopColor="#17365d" stopOpacity="0.34" />
             </linearGradient>
+
             <linearGradient id="bg-hill-near" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#f5e6e0" stopOpacity="0.88" />
-              <stop offset="38%" stopColor="#d99d99" stopOpacity="0.58" />
-              <stop offset="100%" stopColor="#7a1622" stopOpacity="0.45" />
+              <stop offset="0%" stopColor="#e6f0fa" stopOpacity="0.88" />
+              <stop offset="38%" stopColor="#a4c2df" stopOpacity="0.58" />
+              <stop offset="100%" stopColor="#24476d" stopOpacity="0.45" />
             </linearGradient>
           </defs>
           <path

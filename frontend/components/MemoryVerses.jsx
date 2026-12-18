@@ -13,14 +13,14 @@ function TiltCard({ children, className, isActive }) {
     const rect = card.getBoundingClientRect()
     const x = e.clientX - rect.left
     const y = e.clientY - rect.top
-    
+
     const centerX = rect.width / 2
     const centerY = rect.height / 2
-    
+
     // Increased degrees for a significant tilt
-    const rotateX = ((y - centerY) / centerY) * -15 
+    const rotateX = ((y - centerY) / centerY) * -15
     const rotateY = ((x - centerX) / centerX) * 15
-    
+
     setTransform(`perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`)
     setIsHovered(true)
   }
@@ -38,12 +38,13 @@ function TiltCard({ children, className, isActive }) {
   }
 
   return (
-    <div 
+    <div
+      data-christmas-snow-card="true"
       className={className}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      style={{ 
-        transform: appliedTransform, 
+      style={{
+        transform: appliedTransform,
         transition: (isHovered || isActive) ? 'transform 0.1s ease-out, background 0.3s ease, border-color 0.3s ease' : 'transform 0.5s ease-out, background 0.3s ease, border-color 0.3s ease',
         transformStyle: 'preserve-3d',
         willChange: 'transform'
@@ -76,27 +77,27 @@ export default function MemoryVerses() {
     window.speechSynthesis.cancel(); // Stop any currently playing audio
 
     setPlayingId(id);
-    
+
     // Format reference for clear and professional reading
     let processedReference = reference.trim();
     // Replace dashes with ' to ' for verse ranges
     processedReference = processedReference.replace(/-|–/g, ' to ');
-    
+
     let finalReference = processedReference;
     const refMatch = processedReference.match(/^(.+?)\s+(\d+):(\d+.*)$/);
-    
+
     if (refMatch) {
       let book = refMatch[1];
       const chapter = refMatch[2];
       const verses = refMatch[3];
-      
+
       const verseWord = verses.includes(' to ') ? 'verses' : 'verse';
-      
+
       // Fix numbered books
       if (book.startsWith('1 ')) book = book.replace('1 ', 'First ');
       else if (book.startsWith('2 ')) book = book.replace('2 ', 'Second ');
       else if (book.startsWith('3 ')) book = book.replace('3 ', 'Third ');
-      
+
       if (book.toLowerCase() === 'psalm' || book.toLowerCase() === 'psalms') {
         finalReference = `Psalm ${chapter}, ${verseWord} ${verses}`;
       } else {
@@ -110,20 +111,20 @@ export default function MemoryVerses() {
 
     // Create a complete, professional, and smooth sentence
     const text = `${type}. It is taken from ${finalReference}. ${scripture} Amen.`;
-    
+
     const utterance = new SpeechSynthesisUtterance(text);
-    
+
     // Configure voice properties for professional reading
     utterance.rate = 0.85; // Slightly slower for better comprehension and professional tone
     utterance.pitch = 1.0;
-    
+
     // Try to find a male English voice
     const voices = window.speechSynthesis.getVoices();
-    const maleVoice = voices.find(voice => 
-      voice.lang.startsWith('en') && 
+    const maleVoice = voices.find(voice =>
+      voice.lang.startsWith('en') &&
       (voice.name.toLowerCase().includes('male') || voice.name.toLowerCase().includes('david') || voice.name.toLowerCase().includes('mark') || voice.name.toLowerCase().includes('guy'))
     );
-    
+
     if (maleVoice) {
       utterance.voice = maleVoice;
     }
@@ -162,7 +163,7 @@ export default function MemoryVerses() {
 
         const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/Verses!A2:E?key=${apiKey}`;
         const res = await fetch(url, { cache: 'no-store' });
-        
+
         if (!res.ok) throw new Error("Failed to fetch from Google");
 
         const data = await res.json();
@@ -179,7 +180,7 @@ export default function MemoryVerses() {
         // Filter rows before or equal to today, sort newest first
         const pastOrTodayRows = rows
           .filter(row => row[1] && row[1] <= todayStr)
-          .sort((a, b) => new Date(b[1]) - new Date(a[1])); 
+          .sort((a, b) => new Date(b[1]) - new Date(a[1]));
 
         for (const row of pastOrTodayRows) {
           const type = (row[2] || "").toLowerCase();
@@ -231,10 +232,10 @@ export default function MemoryVerses() {
   return (
     <div className={styles.memoryVersesWrapper}>
       <div className={styles.versesGrid}>
-        
+
         {/* Daily Verse */}
         {verses.daily && (
-          <TiltCard 
+          <TiltCard
             className={`${styles.verseCard} ${playingId === 'daily' ? styles.verseCardActive : ''}`}
             isActive={playingId === 'daily'}
           >
@@ -242,8 +243,8 @@ export default function MemoryVerses() {
               <div className={styles.verseTypeContainer}>
                 <span className={styles.verseType}>Verse of the Day</span>
                 <span title="Click it to read aloud the verse" style={{ display: 'inline-flex' }}>
-                  <Volume2 
-                    className={playingId === 'daily' ? styles.ttsIconActive : styles.ttsIcon} 
+                  <Volume2
+                    className={playingId === 'daily' ? styles.ttsIconActive : styles.ttsIcon}
                     onClick={() => handlePlayTTS('daily', 'Verse of the Day', verses.daily.reference, verses.daily.scripture)}
                   />
                 </span>
@@ -256,7 +257,7 @@ export default function MemoryVerses() {
 
         {/* Weekly Verse */}
         {verses.weekly && (
-          <TiltCard 
+          <TiltCard
             className={`${styles.verseCard} ${playingId === 'weekly' ? styles.verseCardActive : ''}`}
             isActive={playingId === 'weekly'}
           >
@@ -264,8 +265,8 @@ export default function MemoryVerses() {
               <div className={styles.verseTypeContainer}>
                 <span className={styles.verseType}>Verse of the Week</span>
                 <span title="Click it to read aloud the verse" style={{ display: 'inline-flex' }}>
-                  <Volume2 
-                    className={playingId === 'weekly' ? styles.ttsIconActive : styles.ttsIcon} 
+                  <Volume2
+                    className={playingId === 'weekly' ? styles.ttsIconActive : styles.ttsIcon}
                     onClick={() => handlePlayTTS('weekly', 'Verse of the Week', verses.weekly.reference, verses.weekly.scripture)}
                   />
                 </span>
@@ -278,7 +279,7 @@ export default function MemoryVerses() {
 
         {/* Monthly Verse */}
         {verses.monthly && (
-          <TiltCard 
+          <TiltCard
             className={`${styles.verseCard} ${playingId === 'monthly' ? styles.verseCardActive : ''}`}
             isActive={playingId === 'monthly'}
           >
@@ -286,8 +287,8 @@ export default function MemoryVerses() {
               <div className={styles.verseTypeContainer}>
                 <span className={styles.verseType}>Verse of the Month</span>
                 <span title="Click it to read aloud the verse" style={{ display: 'inline-flex' }}>
-                  <Volume2 
-                    className={playingId === 'monthly' ? styles.ttsIconActive : styles.ttsIcon} 
+                  <Volume2
+                    className={playingId === 'monthly' ? styles.ttsIconActive : styles.ttsIcon}
                     onClick={() => handlePlayTTS('monthly', 'Verse of the Month', verses.monthly.reference, verses.monthly.scripture)}
                   />
                 </span>

@@ -7,6 +7,7 @@ import gsap from 'gsap'
 import MemoryVerses from './MemoryVerses'
 import BroadcastMarquee from './BroadcastMarquee'
 import styles from './HeroSection.module.css'
+import { SeasonalEffects } from '../../christmas/src/index.js'
 
 /* ─── IST time helpers ─────────────────────────────────────── */
 function getISTHour() {
@@ -103,13 +104,13 @@ export default function HeroSection() {
   useEffect(() => {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ delay: 0.2 })
-      
+
       tl.fromTo(
         titleRef.current,
         { y: 40, opacity: 0, scale: 0.97 },
         { y: 0, opacity: 1, scale: 1, duration: 1.2, ease: 'power3.out' }
       )
-      
+
       if (colsRef.current) {
         tl.fromTo(
           colsRef.current.children,
@@ -164,7 +165,12 @@ export default function HeroSection() {
         <div className={styles.bottomFade} />
       </div>
 
+      {/* Christmas seasonal effects */}
+      <SeasonalEffects />
+
       <BroadcastMarquee />
+
+
 
       {/* ── Foreground content ── */}
       <div className={styles.heroFg}>
@@ -242,10 +248,16 @@ export default function HeroSection() {
               Join us this Sunday and experience the presence of God.
             </p>
             <div className={styles.buttonGroup}>
-              <Link href="/about" className={`btn-primary ${styles.heroButton}`}>
+              <Link
+                href="/about"
+                data-christmas-snow-button="explore"
+                className={`btn-primary ${styles.heroButton}`}
+              >
                 Explore
               </Link>
-              <a 
+              <a
+
+                data-christmas-snow-button="locate"
                 href="https://www.google.com/maps/place/Union+Church,+Unit+4+Main+St,+Unit+4,+Bhouma+Nagar,+Bhubaneswar,+Odisha+751001/@20.2761087,85.8342424,18z/data=!4m6!3m5!1s0x3a19a7594579150b:0x23298f0ac9cae304!8m2!3d20.2764338!4d85.833986!16s%2Fg%2F11b8tb49mb?entry=ttu&g_ep=EgoyMDI2MDUzMS4wIKXMDSoASAFQAw%3D%3D"
                 target="_blank"
                 rel="noopener noreferrer"

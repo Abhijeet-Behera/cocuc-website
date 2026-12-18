@@ -24,7 +24,7 @@ export const metadata = {
 
 export default function Home() {
   return (
-    <div>
+    <div id="christmas-homepage-snow-area">
       {/* <YouthRetreatAd /> */}
       <div id="hero">
         <HeroSection />

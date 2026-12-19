@@ -73,44 +73,51 @@ npm run dev
 
 ## 📦 Deployment Workflow (Hostinger SSH)
 
-To deploy updates to the live server at `unionchurch.in` without uploading the massive `node_modules` folder, follow this streamlined terminal workflow from your Windows Command Prompt (`cmd`):
+To deploy updates to the live server at `unionchurch.in` without uploading the massive `node_modules` folder, follow this streamlined workflow from **Windows PowerShell**:
 
 ### 1. Build & Zip Frontend
 Navigate to the frontend folder, compile the production build, and create a lightweight zip file of the output:
-```cmd
-cd /d e:\church-website\frontend
+```powershell
+cd e:\church-website\frontend
 npm run build
 cd out
+Remove-Item build.zip -Force -ErrorAction SilentlyContinue
 tar.exe -a -c -f build.zip *
 ```
 
 ### 2. Zip Backend
 Navigate to the backend folder and package the PHP API scripts:
-```cmd
-cd /d e:\church-website\backend
+```powershell
+cd e:\church-website\backend
+Remove-Item backend.zip -Force -ErrorAction SilentlyContinue
 tar.exe -a -c -f backend.zip *
 ```
 
 ### 3. Upload via SCP
 Securely copy both generated `.zip` files directly to the server's `public_html` directory:
-```cmd
-cd /d e:\church-website
-scp -P 65002 frontend\out\build.zip u841666234@217.21.91.190:~/domains/unionchurch.in/public_html/
-scp -P 65002 backend\backend.zip u841666234@217.21.91.190:~/domains/unionchurch.in/public_html/backend/
+```powershell
+cd e:\church-website
+scp -P 65002 frontend\out\build.zip u841666234@145.223.17.40:~/domains/unionchurch.in/public_html/
+scp -P 65002 backend\backend.zip u841666234@145.223.17.40:~/domains/unionchurch.in/public_html/backend/
 ```
 
 ### 4. Extract on the Server via SSH
 Log into Hostinger, extract the contents, and instantly apply the updates:
-```cmd
-ssh -p 65002 u841666234@217.21.91.190
+```powershell
+ssh -p 65002 u841666234@145.223.17.40
 ```
-*(After logging in, run the following commands):*
+*(After logging in, run the following commands on the server):*
 ```bash
 cd domains/unionchurch.in/public_html
 unzip -o build.zip && rm build.zip
 cd backend
 unzip -o backend.zip && rm backend.zip
 exit
+```
+
+### 5. Clean Up Local Zips (Optional)
+```powershell
+Remove-Item e:\church-website\frontend\out\build.zip, e:\church-website\backend\backend.zip -Force -ErrorAction SilentlyContinue
 ```
 
 ---

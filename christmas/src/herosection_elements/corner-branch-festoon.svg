@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 220" fill="none">
+  <defs>
+    <radialGradient id="baubleGoldCorner" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#FFF8D6" />
+      <stop offset="48%" stop-color="#E2B54A" />
+      <stop offset="100%" stop-color="#875E14" />
+    </radialGradient>
+    <radialGradient id="baubleCrimsonCorner" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#FF787D" />
+      <stop offset="52%" stop-color="#C1272D" />
+      <stop offset="100%" stop-color="#690B10" />
+    </radialGradient>
+    <radialGradient id="fairySpot" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFDF0" />
+      <stop offset="40%" stop-color="#FFB347" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#FF8A1F" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="branchGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#295F38" />
+      <stop offset="65%" stop-color="#173D22" />
+      <stop offset="100%" stop-color="#0B2212" />
+    </linearGradient>
+  </defs>
+
+  <!-- Main sweeping evergreen branches from top-left corner -->
+  <path d="M-8 -8C42 22 108 58 212 88" stroke="#0F2A18" stroke-width="14" stroke-linecap="round" />
+  <path d="M-4 12C28 58 58 112 92 178" stroke="#0F2A18" stroke-width="12" stroke-linecap="round" />
+
+  <g fill="url(#branchGreen)">
+    <ellipse cx="36" cy="22" rx="44" ry="16" transform="rotate(24 36 22)" />
+    <ellipse cx="88" cy="48" rx="46" ry="15" transform="rotate(22 88 48)" />
+    <ellipse cx="144" cy="68" rx="44" ry="14" transform="rotate(16 144 68)" />
+    <ellipse cx="192" cy="82" rx="34" ry="11" transform="rotate(12 192 82)" />
+    <ellipse cx="28" cy="62" rx="38" ry="14" transform="rotate(52 28 62)" />
+    <ellipse cx="52" cy="112" rx="36" ry="13" transform="rotate(58 52 112)" />
+    <ellipse cx="76" cy="154" rx="28" ry="10" transform="rotate(62 76 154)" />
+  </g>
+
+  <!-- Crisp fir needle highlights -->
+  <g stroke="#4E8F5E" stroke-width="2" stroke-linecap="round" opacity="0.65">
+    <path d="M22 14L40 4M58 34L76 22M104 52L124 40M156 68L176 56M18 76L36 66M38 118L56 108" />
+  </g>
+
+  <!-- Hanging Gold & Berry Baubles -->
+  <line x1="56" y1="36" x2="56" y2="70" stroke="#E2B54A" stroke-width="1" stroke-opacity="0.7" />
+  <rect x="53" y="68" width="6" height="4" rx="1" fill="#9C7424" />
+  <circle cx="56" cy="84" r="13" fill="url(#baubleGoldCorner)" />
+
+  <line x1="126" y1="62" x2="126" y2="96" stroke="#E2B54A" stroke-width="1" stroke-opacity="0.7" />
+  <rect x="123" y="94" width="6" height="4" rx="1" fill="#9C7424" />
+  <circle cx="126" cy="111" r="14" fill="url(#baubleGoldCorner)" />
+
+  <line x1="68" y1="128" x2="68" y2="152" stroke="#E2B54A" stroke-width="1" stroke-opacity="0.65" />
+  <rect x="65.5" y="150" width="5" height="3.5" rx="1" fill="#9C7424" />
+  <circle cx="68" cy="162" r="10" fill="url(#baubleCrimsonCorner)" />
+
+  <!-- Twinkling Fairy Bulbs -->
+  <g>
+    <circle cx="34" cy="24" r="11" fill="url(#fairySpot)" /><circle cx="34" cy="24" r="2.6" fill="#FFFDF2" />
+    <circle cx="94" cy="48" r="12" fill="url(#fairySpot)" /><circle cx="94" cy="48" r="2.8" fill="#FFFDF2" />
+    <circle cx="164" cy="70" r="11" fill="url(#fairySpot)" /><circle cx="164" cy="70" r="2.5" fill="#FFFDF2" />
+    <circle cx="36" cy="96" r="11" fill="url(#fairySpot)" /><circle cx="36" cy="96" r="2.5" fill="#FFFDF2" />
+    <circle cx="80" cy="140" r="10" fill="url(#fairySpot)" /><circle cx="80" cy="140" r="2.4" fill="#FFFDF2" />
+  </g>
+</svg>
+

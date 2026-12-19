@@ -61,15 +61,21 @@ if (hasChristmas) {
 }
 
 // Generate entry wrappers for overlaid components (automatically falls back when /christmas is deleted)
-const OVERLAID_COMPONENTS = ['Preloader', 'Providers'];
+const OVERLAID_COMPONENTS = ['Preloader', 'Providers', 'Navbar', 'HeroSection', 'ChristmasCornerPage'];
 
 for (const name of OVERLAID_COMPONENTS) {
   const hasChristmasOverride =
     hasChristmas && fs.existsSync(path.join(activeSrc, 'components', `${name}.jsx`));
+  const hasOriginalComponent = fs.existsSync(path.join(frontendRoot, 'components', `${name}.jsx`));
 
-  const bridgeContent = hasChristmasOverride
-    ? `export { default } from './src/components/${name}.jsx';\n`
-    : `export { default } from '../components/${name}.jsx';\n`;
+  let bridgeContent;
+  if (hasChristmasOverride) {
+    bridgeContent = `export { default } from './src/components/${name}.jsx';\n`;
+  } else if (hasOriginalComponent) {
+    bridgeContent = `export { default } from '../components/${name}.jsx';\n`;
+  } else {
+    bridgeContent = `'use client';\nimport { useEffect } from 'react';\nimport { useRouter } from 'next/navigation';\nexport default function Fallback() { const r = useRouter(); useEffect(() => { r.replace('/'); }, [r]); return null; }\n`;
+  }
 
   const bridgePath = path.join(activeDir, `${name}.jsx`);
   if (!fs.existsSync(bridgePath) || fs.readFileSync(bridgePath, 'utf8') !== bridgeContent) {

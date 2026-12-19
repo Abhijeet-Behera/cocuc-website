@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 190" fill="none">
+  <defs>
+    <radialGradient id="lanternAura" cx="50%" cy="62%" r="48%">
+      <stop offset="0%" stop-color="#FFB347" stop-opacity="0.88" />
+      <stop offset="45%" stop-color="#FF8A1F" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#FF8A1F" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="candleCore" cx="50%" cy="55%" r="50%">
+      <stop offset="0%" stop-color="#FFFCE6" />
+      <stop offset="40%" stop-color="#FFD269" />
+      <stop offset="85%" stop-color="#FF8A1F" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#FF8A1F" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="ironMetal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2E364D" />
+      <stop offset="50%" stop-color="#14192B" />
+      <stop offset="100%" stop-color="#090D18" />
+    </linearGradient>
+    <linearGradient id="glassTint" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE4A3" stop-opacity="0.35" />
+      <stop offset="55%" stop-color="#FFB347" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#FF8A1F" stop-opacity="0.45" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer candlelight spill -->
+  <ellipse cx="60" cy="118" rx="56" ry="62" fill="url(#lanternAura)" />
+
+  <!-- Top hanging ring -->
+  <circle cx="60" cy="18" r="10" stroke="#9C7424" stroke-width="2.5" />
+  <circle cx="60" cy="18" r="7" stroke="#E2B54A" stroke-width="1" stroke-opacity="0.65" />
+
+  <!-- Finial & dome cap -->
+  <path d="M56 28H64L62 36H58L56 28Z" fill="url(#ironMetal)" stroke="#C99B3B" stroke-width="0.9" />
+  <path d="M40 56C40 42 50 35 60 35C70 35 80 42 80 56H40Z" fill="url(#ironMetal)" stroke="#B8893B" stroke-width="1" />
+  <rect x="33" y="55" width="54" height="7" rx="3" fill="url(#ironMetal)" stroke="#E2B54A" stroke-width="0.8" stroke-opacity="0.7" />
+
+  <!-- Faceted glass cage -->
+  <polygon points="36,62 84,62 79,150 41,150" fill="url(#glassTint)" stroke="#161D31" stroke-width="2" />
+  <!-- Inner candlelight glow & flame -->
+  <ellipse cx="60" cy="114" rx="22" ry="30" fill="url(#candleCore)" />
+  <rect x="54" y="120" width="12" height="26" rx="2" fill="#FFF2D6" />
+  <path d="M60 95C64 103 65 110 60 116C55 110 56 103 60 95Z" fill="#FFFDF2" />
+  <path d="M60 100C62.5 105 63 109 60 113C57 109 57.5 105 60 100Z" fill="#FFD166" />
+
+  <!-- Iron mullions & arch filigree -->
+  <line x1="48" y1="62" x2="50" y2="150" stroke="#182036" stroke-width="2.2" />
+  <line x1="72" y1="62" x2="70" y2="150" stroke="#182036" stroke-width="2.2" />
+  <path d="M48 76C54 66 66 66 72 76" stroke="#182036" stroke-width="2" fill="none" />
+  <path d="M37 78C42 70 46 70 48 78" stroke="#182036" stroke-width="1.6" fill="none" />
+  <path d="M72 78C74 70 78 70 83 78" stroke="#182036" stroke-width="1.6" fill="none" />
+
+  <!-- Pedestal base -->
+  <rect x="36" y="150" width="48" height="6" rx="2" fill="url(#ironMetal)" stroke="#E2B54A" stroke-width="0.8" stroke-opacity="0.5" />
+  <path d="M32 166L39 156H81L88 166H32Z" fill="url(#ironMetal)" stroke="#B8893B" stroke-width="0.9" />
+  <rect x="28" y="166" width="64" height="6" rx="3" fill="#0B0F1E" stroke="#E2B54A" stroke-width="0.7" stroke-opacity="0.45" />
+</svg>
+

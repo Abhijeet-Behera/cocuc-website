@@ -1,5 +1,5 @@
 import './globals.css'
-import Navbar from '@/components/Navbar'
+import Navbar from '../.christmas/Navbar'
 import Footer from '@/components/Footer'
 import Providers from '../.christmas/Providers'
 import Preloader from '../.christmas/Preloader'

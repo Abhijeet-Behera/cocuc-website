@@ -18,8 +18,11 @@ export default function Navbar() {
   const menuRef = useRef(null)
   const pathname = usePathname()
 
-  const isHome = pathname === '/'
-  const isNavSolid = !isHome || scrolled || mobileMenuOpen
+  const isTransparentHeroPage =
+    pathname === '/' ||
+    pathname === '/christmas-story' ||
+    pathname === '/christmas-story/'
+  const isNavSolid = !isTransparentHeroPage || scrolled || mobileMenuOpen
 
   useEffect(() => {
     const handleScroll = () => {
@@ -267,6 +270,14 @@ export default function Navbar() {
             >
               Blog
             </NavLink>
+            <NavLink
+              href="/christmas-story"
+              scrolled={isNavSolid}
+              pathname={pathname}
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Christmas Story
+            </NavLink>
           </div>
 
           {/* Right Socials + Gold Admin Cluster */}
@@ -341,7 +352,9 @@ function SocialIcon({ href, children, scrolled, title }) {
 }
 
 function NavLink({ href, children, scrolled, pathname, onClick, isHomeItem }) {
-  const isActive = isHomeItem ? pathname === '/' : pathname === href
+  const normalized = pathname?.replace(/\/$/, '') || '/'
+  const target = href?.replace(/\/$/, '') || '/'
+  const isActive = isHomeItem ? normalized === '' || normalized === '/' : normalized === target
   return (
     <motion.div
       whileHover={{ scale: 1.03, y: -1 }}

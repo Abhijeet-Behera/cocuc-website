@@ -382,7 +382,7 @@ export default function HeroSection() {
         } catch {
           // Ignore storage error
         }
-        router.push('/christmas-corner')
+        router.push('/christmas-story')
       },
     })
 
@@ -445,7 +445,7 @@ export default function HeroSection() {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     if (prefersReduced) {
-      router.push('/christmas-corner')
+      router.push('/christmas-story')
       return
     }
     setIsOpeningBook(true)
@@ -515,8 +515,8 @@ export default function HeroSection() {
               type="button"
               className={styles.ledgeBookBtn}
               onClick={handleBookClick}
-              title="Open Christmas Corner"
-              aria-label="Open Christmas Corner storybook"
+              title="Open The Christmas Story"
+              aria-label="Open The Christmas Story book"
             >
               <span className={styles.bookHalo} aria-hidden="true" />
               <span className={styles.ledgeShadow} aria-hidden="true" />
@@ -546,7 +546,7 @@ export default function HeroSection() {
                   </span>
                 </span>
               </span>
-              <span className={styles.bookTooltip}>Open Christmas Corner &rarr;</span>
+              <span className={styles.bookTooltip}>Open Christmas Story &rarr;</span>
             </button>
           </div>
         </div>
@@ -604,8 +604,8 @@ export default function HeroSection() {
             type="button"
             className={styles.mobileBookBtn}
             onClick={handleBookClick}
-            title="Open Christmas Corner"
-            aria-label="Open Christmas Corner book"
+            title="Open The Christmas Story"
+            aria-label="Open The Christmas Story book"
           >
             <div className={styles.mobileBookStage}>
               <span className={styles.bookHalo} aria-hidden="true" />
@@ -613,15 +613,15 @@ export default function HeroSection() {
                 <img
                   className={styles.mobileBookImg}
                   src={resolveSrc(christmasCornerBookImg)}
-                  alt="Christmas Corner"
+                  alt="The Christmas Story"
                   draggable={false}
                 />
               </span>
             </div>
             <div className={styles.cornerEditorial}>
-              <h2 className={styles.cornerTitle}>Christmas Corner</h2>
+              <h2 className={styles.cornerTitle}>The Christmas Story</h2>
               <p className={styles.cornerDesc}>
-                Celebrations, Carols &amp; festive fellowship
+                The Journey of Our Saviour &middot; 7 Sacred Chapters
               </p>
               <span className={styles.cornerCta}>
                 <span>Open Book</span>
@@ -704,8 +704,8 @@ export default function HeroSection() {
             <div ref={portalSpreadRef} className={styles.portalBookSpread}>
               <div className={styles.portalPageRight}>
                 <div className={styles.portalPageFrame}>
-                  <span className={styles.portalPageTitle}>Christmas Corner</span>
-                  <span className={styles.portalPageLine} />
+                  <span className={styles.portalPageTitle}>The Christmas Story</span>
+                  <span className={styles.portalPageScripture}>The Journey of Our Saviour</span>
                   <span className={styles.portalPageLine} />
                   <span className={styles.portalPageLineShort} />
                 </div>
@@ -717,7 +717,7 @@ export default function HeroSection() {
                 <div className={styles.portalCoverOuter}>
                   <div className={styles.portalCoverEmbossedFrame}>
                     <span className={styles.portalCoverStar}>&#10022;</span>
-                    <span className={styles.portalCoverTitle}>Christmas<br />Corner</span>
+                    <span className={styles.portalCoverTitle}>The Christmas<br />Story</span>
                     <span className={styles.portalCoverRule} />
                     <span className={styles.portalCoverSub}>Union Church</span>
                   </div>

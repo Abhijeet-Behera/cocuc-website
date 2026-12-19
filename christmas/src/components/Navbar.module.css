@@ -549,3 +549,28 @@
   }
 }
 
+@media (min-width: 1101px) and (max-width: 1380px) {
+  .container {
+    gap: 8px;
+  }
+
+  .navLinksPill {
+    padding: 3px 6px;
+    gap: 1px;
+  }
+
+  .navLink,
+  .dropdownToggle {
+    font-size: 0.74rem;
+    padding: 0.34rem 0.54rem;
+  }
+
+  .logoLine1 {
+    font-size: 0.94rem;
+  }
+
+  .logoLine2 {
+    font-size: 0.66rem;
+  }
+}
+

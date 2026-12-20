@@ -1,0 +1,162 @@
+.memoryVersesWrapper {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  z-index: 10;
+}
+
+.versesGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.verseCard {
+  position: relative;
+  min-height: 138px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(14, 20, 52, 0.64);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.verseCard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(226, 181, 74, 0.18),
+    transparent 70%
+  );
+}
+
+.verseCard:hover::before {
+  opacity: 1;
+}
+
+.verseCard:hover,
+.verseCardActive {
+  background: rgba(14, 20, 52, 0.78);
+  border-color: rgba(226, 181, 74, 0.6);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 22px rgba(226, 181, 74, 0.14);
+}
+
+.verseHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.verseIcon {
+  color: #e2b54a;
+  flex-shrink: 0;
+}
+
+.verseType {
+  font-family: 'Inter', 'Outfit', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #e2b54a;
+}
+
+.ttsButton {
+  background: none;
+  border: 0;
+  padding: 2px;
+  margin-left: 2px;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.ttsIcon {
+  color: #aeb4cc;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.verseCard:hover .ttsIcon,
+.ttsButton:hover .ttsIcon {
+  color: #e2b54a;
+  transform: scale(1.1);
+}
+
+.ttsIconActive {
+  color: #f6d98b;
+  animation: pulseAudio 1.5s infinite;
+}
+
+@keyframes pulseAudio {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.15); opacity: 0.75; }
+}
+
+.verseScripture {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 0.92rem;
+  line-height: 1.42;
+  color: #e6e9f5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  flex: 1;
+}
+
+.verseReference {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #e2b54a;
+}
+
+.loadingWrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 80px;
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-top-color: #e2b54a;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 1023px) {
+  .versesGrid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .verseCard {
+    flex: 0 0 min(84%, 360px);
+    scroll-snap-align: center;
+  }
+}
+

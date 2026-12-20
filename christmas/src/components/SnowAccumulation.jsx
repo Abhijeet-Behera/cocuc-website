@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import styles from "../styles/snowAccumulation.module.css";
 
 export default function SnowAccumulation({ settings }) {
@@ -18,9 +19,7 @@ export default function SnowAccumulation({ settings }) {
         if (!ctx) return;
 
         const layer = canvas.parentElement;
-        const hero = layer?.parentElement;
-
-        if (!hero || !layer) return;
+        if (!layer) return;
 
         const reducedMotion = window.matchMedia(
             "(prefers-reduced-motion: reduce)"
@@ -380,9 +379,9 @@ export default function SnowAccumulation({ settings }) {
 
         function updateCards(delta) {
 
-            // Existing memory verse cards
+            // Marked homepage cards, including the testimony form
             const cards = Array.from(
-                hero.querySelectorAll(selector)
+                (document.querySelector("main") || document).querySelectorAll(selector)
             );
 
             // New buttons, including the Admin button
@@ -620,9 +619,20 @@ export default function SnowAccumulation({ settings }) {
                 height
             );
 
-            updateCards(delta);
+            // Keep the viewport overlay above the homepage, not the footer.
+            const footer = document.querySelector("footer");
+            const canvasRect = canvas.getBoundingClientRect();
+            const bottom = footer
+                ? Math.max(0, Math.min(height, footer.getBoundingClientRect().top - canvasRect.top))
+                : height;
 
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, width, bottom);
+            ctx.clip();
+            updateCards(delta);
             updateParticles(delta);
+            ctx.restore();
 
             animationId =
                 requestAnimationFrame(animate);
@@ -783,7 +793,9 @@ export default function SnowAccumulation({ settings }) {
     }, [settings]);
 
 
-    return (
+    if (typeof document === "undefined") return null;
+
+    return createPortal(
 
         <div
             className={styles.accumulationLayer}
@@ -795,7 +807,9 @@ export default function SnowAccumulation({ settings }) {
                 className={styles.accumulationCanvas}
             />
 
-        </div>
+        </div>,
+
+        document.body
 
     );
 

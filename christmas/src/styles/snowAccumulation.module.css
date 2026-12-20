@@ -1,6 +1,6 @@
 .accumulationLayer {
 
-    position: absolute;
+    position: fixed;
 
     inset: 0;
 
@@ -13,7 +13,7 @@
 
     background: transparent;
 
-    z-index: 11;
+    z-index: 1100;
 
 }
 
